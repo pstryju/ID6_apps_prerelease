@@ -10,6 +10,17 @@ import unittest
 WORKER=Path(__file__).resolve().parents[1]/'build/test-boost-configurable'
 
 class ConfigurableMost(unittest.TestCase):
+    def test_occupied_boost_ports_report_failure_without_diagnostic_reads(self):
+        for port in (42871,42875):
+            with self.subTest(port=port), socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as owner:
+                owner.bind(('127.0.0.1',port))
+                result=subprocess.run([str(WORKER),'--cycles','1','--trace'],
+                    env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=5)
+                self.assertEqual(result.returncode,1)
+                self.assertIn(f'port {port} unavailable',result.stderr.decode())
+                self.assertIn('no diagnostic connection opened',result.stderr.decode())
+                self.assertNotIn('MOST connected',result.stderr.decode())
+
     def collect(self, mask, diesel=False, mode='up'):
         frames=[]
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as udp:

@@ -88,14 +88,23 @@ int main(int argc,char** argv){
     dsi_client_set_name("boostdeck");
 #endif
     if(trace)most_log_level(2);
-    sock=socket(AF_INET,SOCK_DGRAM,0);if(sock<0)return 1;
+    sock=socket(AF_INET,SOCK_DGRAM,0);
+    if(sock<0){fprintf(stderr,"BoostDeck UDP socket failed: %s\n",strerror(errno));return 1;}
     memset(&dest,0,sizeof dest);dest.sin_family=AF_INET;dest.sin_port=htons((uint16_t)udp_port);
     dest.sin_addr.s_addr=htonl(INADDR_LOOPBACK);memset(&frame,0,sizeof frame);
     alarm(30);
 #ifdef BD_CONFIGURABLE
     // Follow upstream's dashboard/HUD arbitration before opening a DSI client.
-    active_lock=gauge_bind(BOOST_ACTIVE_PORT);most_lock=gauge_bind(BOOST_MOST_PORT);
-    if(active_lock<0||most_lock<0){exit_code=1;goto done;}
+    active_lock=gauge_bind(BOOST_ACTIVE_PORT);
+    if(active_lock<0){
+        fprintf(stderr,"BoostDeck activity port %u unavailable: %s; no diagnostic connection opened\n",BOOST_ACTIVE_PORT,strerror(errno));
+        close(sock);return 1;
+    }
+    most_lock=gauge_bind(BOOST_MOST_PORT);
+    if(most_lock<0){
+        fprintf(stderr,"BoostDeck MOST port %u unavailable: %s; no diagnostic connection opened\n",BOOST_MOST_PORT,strerror(errno));
+        close(active_lock);close(sock);return 1;
+    }
     {
         const uint64_t until=bd_mono_ms()+3000;int acquired=0;
         while(running&&bd_mono_ms()<until){

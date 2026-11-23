@@ -14,6 +14,10 @@ $commands=@(
     "ls -l /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx",
     "echo ENGINE_PROFILE",
     "cat /var/opt/hmi/data/ID5/Plugins/BoostDeck/engine-profile.txt",
+    "echo PROCESS_SNAPSHOT",
+    "pidin ar",
+    "echo SOCKET_SNAPSHOT",
+    "netstat -an",
     "echo WORKER_TRACE",
     "LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx --cycles 1 --signals 1135 --trace 2>&1",
     'rc=$?',
@@ -22,12 +26,23 @@ $commands=@(
 )
 $scriptText=(($commands -join "`n")+"`n").Replace("`r`n","`n").Replace("`r","`n")
 Initialize-EvoConnection -Head $Head -Password $Password
-$result=Invoke-Evo -Command 'sh -s' -InputBytes ([Text.Encoding]::UTF8.GetBytes($scriptText)) -StreamText -Activity 'BoostDeck: jedna seria odczytow zainstalowanym workerem MOST'
+$result=Invoke-Evo -Command 'sh -s' -InputBytes ([Text.Encoding]::UTF8.GetBytes($scriptText)) -Activity 'BoostDeck: procesy, porty i jedna seria odczytow MOST'
 $root=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $folder=Join-Path $root '.local/diagnostics'
 New-Item -ItemType Directory -Force $folder | Out-Null
 $file=Join-Path $folder ([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')+'-boostdeck.txt')
 [IO.File]::WriteAllText($file,$result,[Text.UTF8Encoding]::new($false))
+# Keep the complete local capture, but avoid printing the entire process/socket
+# inventory. No remote grep/printf dependency on the stripped-down QNX shell.
+$section='header'
+foreach($line in ($result -split "`n")){
+    if($line -match '^PROCESS_SNAPSHOT'){$section='process';continue}
+    if($line -match '^SOCKET_SNAPSHOT'){$section='socket';continue}
+    if($line -match '^WORKER_TRACE'){$section='trace'}
+    if($section -in @('header','trace') -or
+       ($section -eq 'process' -and $line -match 'boost|hud|HmiMain') -or
+       ($section -eq 'socket' -and $line -match '4286[0-9]|4287[0-9]')){Write-Host $line}
+}
 Write-Host "BoostDeck diagnostic log: $file"
 if($result -notmatch 'BOOSTDECK_CHECK_COMPLETE' -or $result -notmatch 'BOOSTDECK_WORKER_EXIT=0\s'){
     throw "Installed BoostDeck worker failed. Inspect $file"
