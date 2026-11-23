@@ -239,3 +239,8 @@ Po instalacji wykonaj standardowy ręczny restart iDrive. `.\Uninstall-Evo.cmd`
 przywraca folder sprzed ostatniej instalacji. Renderowanie i oddawanie obszaru
 nawigacji są przejęte z main; zachowanie na tym HUD wymaga sprawdzenia w aucie.
 Pasywny `hud-trace-qnx` pozostaje zablokowany.
+Na branchu `feature/boostdeck-popup-picker` wybór odczytu po kliknięciu
+pozycji Gauge 1–9 odbywa się we wspólnym oknie nakładanym na konfigurację.
+Aktualny odczyt jest zaznaczony. Wybór zamyka okno po zapisaniu ustawienia;
+Cancel zamyka je bez zmiany. Obsługa Back, przewijanie i rozmiar okna
+pozostają do potwierdzenia na Evo. Instalacja: `.\Install-Evo.cmd -Apps BoostDeck`.

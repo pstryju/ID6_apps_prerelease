@@ -164,29 +164,46 @@ public:
         refresh();
         return true;
     }
-    template <unsigned Slot> bool editGauge(const bmw::Parcel& event) {
-        bool show;
-        if (event.readBool(show)) {
-            if (show) {
-                editing_=Slot;
-                for (unsigned signal=0;signal<BD_COUNT;++signal)
-                    updateModel(5300u+signal,signals_[diesel_][Slot]==signal);
-            }
-            else if (editing_==Slot) editing_=kBarCount;
-        }
+    void closeGaugePicker() {
+        editing_=kBarCount;
+        bmw::Parcel visible(false);
+        triggerEvent(551u,visible);
+    }
+    bool cancelGaugePicker(const bmw::Parcel&) { closeGaugePicker();return true; }
+    bool gaugePickerVisibility(const bmw::Parcel& event) {
+        bool visible;
+        if(event.readBool(visible) && !visible) editing_=kBarCount;
+        return true;
+    }
+    template <unsigned Slot> bool editGauge(const bmw::Parcel&) {
+        editing_=Slot;
+        char title[96];
+        snprintf(title,sizeof title,"Gauge %u: %s",Slot+1,bd_name(signals_[diesel_][Slot]));
+        updateModel(552u,bmw::BasicString<char>(title));
+        updateModel(554u,bmw::BasicString<char>(""));
+        for(unsigned signal=0;signal<BD_COUNT;++signal)
+            updateModel(5300u+signal,signals_[diesel_][Slot]==signal);
+        bmw::Parcel visible(true);
+        triggerEvent(551u,visible);
         return true;
     }
     template <unsigned Signal> bool changeGauge(const bmw::Parcel&) {
+        if(editing_>=kBarCount) return true;
         if (editing_<kBarCount && signals_[diesel_][editing_]!=Signal) {
             unsigned char& selected=signals_[diesel_][editing_];
             const unsigned char before=selected;
             selected=Signal;
-            if (saveAssignments()) assignmentsChanged();
+            if (saveAssignments()) {
+                closeGaugePicker();
+                assignmentsChanged();
+            }
             else {
                 selected=before;
-                updateModel(340u+editing_,bmw::BasicString<char>("Could not save gauge selection"));
+                for(unsigned signal=0;signal<BD_COUNT;++signal)
+                    updateModel(5300u+signal,signals_[diesel_][editing_]==signal);
+                updateModel(554u,bmw::BasicString<char>("Could not save gauge selection. Try again."));
             }
-        }
+        } else closeGaugePicker();
         return true;
     }
     template <bool Diesel> bool changeProfile(const bmw::Parcel&) {
@@ -306,8 +323,12 @@ bool BoostDeck::onInit() {
     };
     for (unsigned i=0;i<kBarCount;++i) {
         action.m_exec=editors[i];
-        addHandler(510u+i,11u,action);
+        addHandler(510u+i,action);
     }
+    action.m_exec=&Action::execImpl<BoostDeck,&BoostDeck::cancelGaugePicker>;
+    addHandler(553u,action);
+    action.m_exec=&Action::execImpl<BoostDeck,&BoostDeck::gaugePickerVisibility>;
+    addHandler(550u,11u,action);
     static const Handler changes[] = {
 #define SIGNAL(id, name, lo, hi, unit, wide, narrow) &Action::execImpl<BoostDeck,&BoostDeck::changeGauge<BD_##id> >,
 #include "boost_signals.def"

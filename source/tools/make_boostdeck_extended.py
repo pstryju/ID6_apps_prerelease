@@ -88,6 +88,11 @@ def update_xml():
     tree = ET.parse(XML)
     app = tree.find("pluginApp")
     actions, models, states = (app.find(name) for name in ("actions", "models", "hmiStates"))
+    events = app.find("events")
+    if events is None:
+        events = ET.Element("events")
+        app.insert(list(app).index(states), events)
+    events.clear()
     actions.clear()
     models.clear()
     states.clear()
@@ -137,9 +142,18 @@ def update_xml():
         choose(actions, 2210 + i, 502 + i, 3010 + i, 520)
         radio(profile, 591 + i, 2210 + i, 5210 + i, caption)
     config = page(states, 500, 520, "Configure gauges")
+    richtext(models, 552)
+    richtext(models, 554)
+    ET.SubElement(events, "popupEvent", id="551", priority="3", target="550")
+    popup = ET.SubElement(states, "popupHmiState", id="550", text="Choose reading", textModel="552")
+    picker = ET.SubElement(popup, "components")
+    ET.SubElement(picker, "label", id="555", model="554")
     for signal in range(len(SIGNALS)):
         radio_model(models, 5300 + signal)
-        choose(actions, 3500 + signal, 600 + signal, 4500 + signal, 500)
+        ET.SubElement(actions, "raAction", id=str(600 + signal))
+        radio(picker, 3500 + signal, 600 + signal, 5300 + signal, SIGNALS[signal])
+    ET.SubElement(actions, "raAction", id="553")
+    button(picker, 559, 553, "Cancel")
     for i in range(SLOTS):
         x, y = tile(i)
         for model in (300 + i, 340 + i, 370 + i):
@@ -156,12 +170,9 @@ def update_xml():
             placed(components, "image", 280+i, 320+i, x+50, y+58, 40, 250)
             placed(components, "image", 290+i, 330+i, x+22, y+128, DIAL_SIZE, DIAL_SIZE)
             placed(components, "label", 310+i, 300+i, x+24, y+322, 112, 63)
-        target = 510 + i
-        goto(actions, target, target)
-        button(config, 540 + i, target, model=340+i)
-        options = page(states, target, 500, f"Gauge {i+1}")
-        for j, caption in enumerate(SIGNALS):
-            radio(options, 3500 + i*40+j, 3500+j, 5300+j, caption)
+        action = 510 + i
+        ET.SubElement(actions, "raAction", id=str(action))
+        button(config, 540 + i, action, model=340+i)
     ET.indent(tree, space="  ")
     tree.write(XML, encoding="utf-8", xml_declaration=True)
 

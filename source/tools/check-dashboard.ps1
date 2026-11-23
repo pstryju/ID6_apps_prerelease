@@ -72,9 +72,12 @@ for($i=0;$i -lt 9;$i++){
     foreach($model in @((300+$i),(320+$i),(340+$i),(370+$i))){
         if(-not $boostLayout.SelectSingleNode("//models/*[@id='$model']")){$failures.Add("BoostDeck: missing configurable model $model")}
     }
-    $page=510+$i
-    if(-not $boostLayout.SelectSingleNode("//hmiState[@id='$page']")){$failures.Add("BoostDeck: missing gauge editor $page")}
+    $action=510+$i
+    if(-not $boostLayout.SelectSingleNode("//hmiState[@id='500']//button[@action='$action']")){$failures.Add("BoostDeck: missing gauge picker entry $action")}
+    if($boostLayout.SelectSingleNode("//hmiState[@id='$action']")){$failures.Add("BoostDeck: obsolete full-screen gauge editor $action")}
 }
+if(-not $boostLayout.SelectSingleNode('//popupEvent[@id="551" and @target="550"]') -or
+   -not $boostLayout.SelectSingleNode('//popupHmiState[@id="550"]//radiobutton[@action="600"]')){$failures.Add('BoostDeck: shared popup gauge picker missing')}
 foreach($app in @('BoostDeck','ShiftDeck')) {
     [xml]$description=[IO.File]::ReadAllText((Join-Path $stage "$app/$app.xml"))
     if($description.SelectNodes('//button[@id="410" or @id="411"]').Count){$failures.Add("${app}: manual unit options remain")}

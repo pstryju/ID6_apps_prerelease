@@ -308,201 +308,47 @@
           <hmiAction id="3011" target="520" />
         </actions>
       </combinedAction>
-      <combinedAction id="3500">
-        <actions>
-          <raAction id="600" />
-          <hmiAction id="4500" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3501">
-        <actions>
-          <raAction id="601" />
-          <hmiAction id="4501" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3502">
-        <actions>
-          <raAction id="602" />
-          <hmiAction id="4502" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3503">
-        <actions>
-          <raAction id="603" />
-          <hmiAction id="4503" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3504">
-        <actions>
-          <raAction id="604" />
-          <hmiAction id="4504" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3505">
-        <actions>
-          <raAction id="605" />
-          <hmiAction id="4505" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3506">
-        <actions>
-          <raAction id="606" />
-          <hmiAction id="4506" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3507">
-        <actions>
-          <raAction id="607" />
-          <hmiAction id="4507" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3508">
-        <actions>
-          <raAction id="608" />
-          <hmiAction id="4508" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3509">
-        <actions>
-          <raAction id="609" />
-          <hmiAction id="4509" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3510">
-        <actions>
-          <raAction id="610" />
-          <hmiAction id="4510" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3511">
-        <actions>
-          <raAction id="611" />
-          <hmiAction id="4511" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3512">
-        <actions>
-          <raAction id="612" />
-          <hmiAction id="4512" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3513">
-        <actions>
-          <raAction id="613" />
-          <hmiAction id="4513" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3514">
-        <actions>
-          <raAction id="614" />
-          <hmiAction id="4514" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3515">
-        <actions>
-          <raAction id="615" />
-          <hmiAction id="4515" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3516">
-        <actions>
-          <raAction id="616" />
-          <hmiAction id="4516" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3517">
-        <actions>
-          <raAction id="617" />
-          <hmiAction id="4517" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3518">
-        <actions>
-          <raAction id="618" />
-          <hmiAction id="4518" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3519">
-        <actions>
-          <raAction id="619" />
-          <hmiAction id="4519" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3520">
-        <actions>
-          <raAction id="620" />
-          <hmiAction id="4520" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3521">
-        <actions>
-          <raAction id="621" />
-          <hmiAction id="4521" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3522">
-        <actions>
-          <raAction id="622" />
-          <hmiAction id="4522" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3523">
-        <actions>
-          <raAction id="623" />
-          <hmiAction id="4523" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3524">
-        <actions>
-          <raAction id="624" />
-          <hmiAction id="4524" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3525">
-        <actions>
-          <raAction id="625" />
-          <hmiAction id="4525" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3526">
-        <actions>
-          <raAction id="626" />
-          <hmiAction id="4526" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3527">
-        <actions>
-          <raAction id="627" />
-          <hmiAction id="4527" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3528">
-        <actions>
-          <raAction id="628" />
-          <hmiAction id="4528" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3529">
-        <actions>
-          <raAction id="629" />
-          <hmiAction id="4529" target="500" />
-        </actions>
-      </combinedAction>
-      <combinedAction id="3530">
-        <actions>
-          <raAction id="630" />
-          <hmiAction id="4530" target="500" />
-        </actions>
-      </combinedAction>
-      <hmiAction id="510" target="510" />
-      <hmiAction id="511" target="511" />
-      <hmiAction id="512" target="512" />
-      <hmiAction id="513" target="513" />
-      <hmiAction id="514" target="514" />
-      <hmiAction id="515" target="515" />
-      <hmiAction id="516" target="516" />
-      <hmiAction id="517" target="517" />
-      <hmiAction id="518" target="518" />
+      <raAction id="600" />
+      <raAction id="601" />
+      <raAction id="602" />
+      <raAction id="603" />
+      <raAction id="604" />
+      <raAction id="605" />
+      <raAction id="606" />
+      <raAction id="607" />
+      <raAction id="608" />
+      <raAction id="609" />
+      <raAction id="610" />
+      <raAction id="611" />
+      <raAction id="612" />
+      <raAction id="613" />
+      <raAction id="614" />
+      <raAction id="615" />
+      <raAction id="616" />
+      <raAction id="617" />
+      <raAction id="618" />
+      <raAction id="619" />
+      <raAction id="620" />
+      <raAction id="621" />
+      <raAction id="622" />
+      <raAction id="623" />
+      <raAction id="624" />
+      <raAction id="625" />
+      <raAction id="626" />
+      <raAction id="627" />
+      <raAction id="628" />
+      <raAction id="629" />
+      <raAction id="630" />
+      <raAction id="553" />
+      <raAction id="510" />
+      <raAction id="511" />
+      <raAction id="512" />
+      <raAction id="513" />
+      <raAction id="514" />
+      <raAction id="515" />
+      <raAction id="516" />
+      <raAction id="517" />
+      <raAction id="518" />
     </actions>
     <models>
       <imageIdModel id="69" imageId="56300" />
@@ -604,6 +450,8 @@
       <raBoolModel id="5208" />
       <raBoolModel id="5210" />
       <raBoolModel id="5211" />
+      <raDataModel id="552" modelType="Richtext" />
+      <raDataModel id="554" modelType="Richtext" />
       <raBoolModel id="5300" />
       <raBoolModel id="5301" />
       <raBoolModel id="5302" />
@@ -681,6 +529,9 @@
       <imageIdModel id="328" imageId="56100" />
       <imageIdModel id="338" imageId="57000" />
     </models>
+    <events>
+      <popupEvent id="551" priority="3" target="550" />
+    </events>
     <hmiStates>
       <hmiState id="100" text="BoostDeck">
         <optionComponents>
@@ -1158,321 +1009,43 @@
           <button id="548" action="518" text="" model="348" />
         </components>
       </hmiState>
-      <hmiState id="510" parentId="500" text="Gauge 1">
+      <popupHmiState id="550" text="Choose reading" textModel="552">
         <components>
-          <radiobutton id="3500" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3501" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3502" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3503" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3504" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3505" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3506" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3507" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3508" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3509" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3510" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3511" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3512" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3513" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3514" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3515" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3516" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3517" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3518" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3519" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3520" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3521" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3522" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3523" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3524" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3525" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3526" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3527" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3528" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3529" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3530" action="3530" model="5330" text="Throttle target" />
+          <label id="555" model="554" />
+          <radiobutton id="3500" action="600" model="5300" text="Boost" />
+          <radiobutton id="3501" action="601" model="5301" text="AFR" />
+          <radiobutton id="3502" action="602" model="5302" text="Timing" />
+          <radiobutton id="3503" action="603" model="5303" text="Intake air" />
+          <radiobutton id="3504" action="604" model="5304" text="Trans temp" />
+          <radiobutton id="3505" action="605" model="5305" text="Rail pressure" />
+          <radiobutton id="3506" action="606" model="5306" text="Oil pressure" />
+          <radiobutton id="3507" action="607" model="5307" text="Coolant" />
+          <radiobutton id="3508" action="608" model="5308" text="Active ethanol" />
+          <radiobutton id="3509" action="609" model="5309" text="Oil temp" />
+          <radiobutton id="3510" action="610" model="5310" text="Voltage" />
+          <radiobutton id="3511" action="611" model="5311" text="Engine RPM" />
+          <radiobutton id="3512" action="612" model="5312" text="Speed" />
+          <radiobutton id="3513" action="613" model="5313" text="Engine load" />
+          <radiobutton id="3514" action="614" model="5314" text="Manifold abs." />
+          <radiobutton id="3515" action="615" model="5315" text="Air flow" />
+          <radiobutton id="3516" action="616" model="5316" text="Throttle" />
+          <radiobutton id="3517" action="617" model="5317" text="Barometric" />
+          <radiobutton id="3518" action="618" model="5318" text="Outside air" />
+          <radiobutton id="3519" action="619" model="5319" text="Fuel rate" />
+          <radiobutton id="3520" action="620" model="5320" text="Fuel level" />
+          <radiobutton id="3521" action="621" model="5321" text="Accel. pedal" />
+          <radiobutton id="3522" action="622" model="5322" text="Spark advance" />
+          <radiobutton id="3523" action="623" model="5323" text="Absolute load" />
+          <radiobutton id="3524" action="624" model="5324" text="STFT bank 1" />
+          <radiobutton id="3525" action="625" model="5325" text="LTFT bank 1" />
+          <radiobutton id="3526" action="626" model="5326" text="STFT bank 2" />
+          <radiobutton id="3527" action="627" model="5327" text="LTFT bank 2" />
+          <radiobutton id="3528" action="628" model="5328" text="Lambda target" />
+          <radiobutton id="3529" action="629" model="5329" text="Catalyst temp" />
+          <radiobutton id="3530" action="630" model="5330" text="Throttle target" />
+          <button id="559" action="553" text="Cancel" />
         </components>
-      </hmiState>
-      <hmiState id="511" parentId="500" text="Gauge 2">
-        <components>
-          <radiobutton id="3540" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3541" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3542" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3543" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3544" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3545" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3546" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3547" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3548" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3549" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3550" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3551" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3552" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3553" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3554" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3555" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3556" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3557" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3558" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3559" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3560" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3561" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3562" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3563" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3564" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3565" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3566" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3567" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3568" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3569" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3570" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="512" parentId="500" text="Gauge 3">
-        <components>
-          <radiobutton id="3580" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3581" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3582" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3583" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3584" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3585" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3586" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3587" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3588" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3589" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3590" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3591" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3592" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3593" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3594" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3595" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3596" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3597" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3598" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3599" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3600" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3601" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3602" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3603" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3604" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3605" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3606" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3607" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3608" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3609" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3610" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="513" parentId="500" text="Gauge 4">
-        <components>
-          <radiobutton id="3620" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3621" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3622" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3623" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3624" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3625" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3626" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3627" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3628" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3629" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3630" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3631" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3632" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3633" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3634" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3635" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3636" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3637" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3638" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3639" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3640" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3641" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3642" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3643" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3644" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3645" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3646" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3647" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3648" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3649" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3650" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="514" parentId="500" text="Gauge 5">
-        <components>
-          <radiobutton id="3660" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3661" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3662" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3663" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3664" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3665" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3666" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3667" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3668" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3669" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3670" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3671" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3672" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3673" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3674" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3675" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3676" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3677" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3678" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3679" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3680" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3681" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3682" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3683" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3684" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3685" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3686" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3687" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3688" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3689" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3690" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="515" parentId="500" text="Gauge 6">
-        <components>
-          <radiobutton id="3700" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3701" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3702" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3703" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3704" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3705" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3706" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3707" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3708" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3709" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3710" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3711" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3712" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3713" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3714" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3715" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3716" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3717" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3718" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3719" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3720" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3721" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3722" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3723" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3724" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3725" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3726" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3727" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3728" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3729" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3730" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="516" parentId="500" text="Gauge 7">
-        <components>
-          <radiobutton id="3740" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3741" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3742" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3743" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3744" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3745" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3746" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3747" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3748" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3749" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3750" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3751" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3752" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3753" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3754" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3755" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3756" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3757" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3758" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3759" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3760" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3761" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3762" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3763" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3764" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3765" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3766" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3767" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3768" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3769" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3770" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="517" parentId="500" text="Gauge 8">
-        <components>
-          <radiobutton id="3780" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3781" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3782" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3783" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3784" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3785" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3786" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3787" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3788" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3789" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3790" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3791" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3792" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3793" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3794" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3795" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3796" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3797" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3798" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3799" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3800" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3801" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3802" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3803" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3804" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3805" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3806" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3807" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3808" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3809" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3810" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
-      <hmiState id="518" parentId="500" text="Gauge 9">
-        <components>
-          <radiobutton id="3820" action="3500" model="5300" text="Boost" />
-          <radiobutton id="3821" action="3501" model="5301" text="AFR" />
-          <radiobutton id="3822" action="3502" model="5302" text="Timing" />
-          <radiobutton id="3823" action="3503" model="5303" text="Intake air" />
-          <radiobutton id="3824" action="3504" model="5304" text="Trans temp" />
-          <radiobutton id="3825" action="3505" model="5305" text="Rail pressure" />
-          <radiobutton id="3826" action="3506" model="5306" text="Oil pressure" />
-          <radiobutton id="3827" action="3507" model="5307" text="Coolant" />
-          <radiobutton id="3828" action="3508" model="5308" text="Active ethanol" />
-          <radiobutton id="3829" action="3509" model="5309" text="Oil temp" />
-          <radiobutton id="3830" action="3510" model="5310" text="Voltage" />
-          <radiobutton id="3831" action="3511" model="5311" text="Engine RPM" />
-          <radiobutton id="3832" action="3512" model="5312" text="Speed" />
-          <radiobutton id="3833" action="3513" model="5313" text="Engine load" />
-          <radiobutton id="3834" action="3514" model="5314" text="Manifold abs." />
-          <radiobutton id="3835" action="3515" model="5315" text="Air flow" />
-          <radiobutton id="3836" action="3516" model="5316" text="Throttle" />
-          <radiobutton id="3837" action="3517" model="5317" text="Barometric" />
-          <radiobutton id="3838" action="3518" model="5318" text="Outside air" />
-          <radiobutton id="3839" action="3519" model="5319" text="Fuel rate" />
-          <radiobutton id="3840" action="3520" model="5320" text="Fuel level" />
-          <radiobutton id="3841" action="3521" model="5321" text="Accel. pedal" />
-          <radiobutton id="3842" action="3522" model="5322" text="Spark advance" />
-          <radiobutton id="3843" action="3523" model="5323" text="Absolute load" />
-          <radiobutton id="3844" action="3524" model="5324" text="STFT bank 1" />
-          <radiobutton id="3845" action="3525" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3846" action="3526" model="5326" text="STFT bank 2" />
-          <radiobutton id="3847" action="3527" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3848" action="3528" model="5328" text="Lambda target" />
-          <radiobutton id="3849" action="3529" model="5329" text="Catalyst temp" />
-          <radiobutton id="3850" action="3530" model="5330" text="Throttle target" />
-        </components>
-      </hmiState>
+      </popupHmiState>
     </hmiStates>
   </pluginApp>
 </pluginApps>

@@ -4,8 +4,6 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from PIL import Image, ImageDraw
-
 ROOT = Path(__file__).resolve().parents[1] / 'native'
 BARS = (
     ('Boost', 'psi', 0, 35), ('AFR', '', 9, 19), ('Timing', 'deg', -20, 50),
@@ -33,6 +31,7 @@ def button(parent, identifier, action, text):
     ET.SubElement(parent,'button',id=str(identifier),action=str(action),text=text)
 
 def build_assets():
+    from PIL import Image, ImageDraw
     with ZipFile(ROOT/'manifests/BoostDeck_ALL_Images.zip','w', compression=ZIP_DEFLATED) as archive:
         for color, fill in enumerate(tuple(fill for _, fill in COLORS) + MULTICOLOR):
             for step in range(STEPS+1):

@@ -134,3 +134,16 @@ Diesel skips gasoline-specific BMW DIDs, using standard OBD intake temperature,
 rail pressure and MAP minus barometer for boost. This is a candidate profile,
 not validation on a DDE. The engine-profile.txt mapping guard remains in force.
 No new vehicle calibration or runtime validation is claimed by host tests.
+## Shared popup picker (feature/boostdeck-popup-picker)
+
+The gauge configuration page now opens popupEvent 551 / popupHmiState 550
+from any of its nine rows. The shared popup contains the 31 signal choices
+and a Cancel action. Successful selection (including the current signal)
+closes the popup; save failure restores the checked selection and displays an
+error inside the popup. Visibility loss clears the edited slot, so dismissed
+popups cannot apply a later selection. Telemetry, units and settings files
+retain their existing behavior. There are no new image IDs or bitmaps.
+
+This uses the proven RHMI popup mechanism, not an unverified native DropDownBox
+XML tag. Layout/event consistency and target compilation are checked offline;
+viewport size, scrolling and Back/focus behavior still need a parked HMI test.

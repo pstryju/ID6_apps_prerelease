@@ -131,6 +131,7 @@ build/test-hud-cds-reader: tests/test_hud_cds_reader.cpp src/workers/cds_reader.
 	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -Isrc -Ihud $(filter %.cpp %.o,$^) -lm -o $@
 
 test: build/xdrive-control build/boost-deck build/shift-deck build/mhd-maps build/engine-codes build/test-core build/test-most build/test-diag-link build/bootmod3 build/exhaust-flap build/test-launch-timer build/test-launch-records build/test-boost-preferences build/test-warm-progress build/warmdeck-collector build/mgflasher build/hybriddeck-collector build/test-hud-trace build/test-hud-core build/diagnostic-probe build/stock-collector build/test-stock-core build/test-cds build/test-engine-profiles build/test-boost-most build/test-hud-boost build/configurable-core.o build/test-boost-config build/test-boost-configurable build/test-hud-cds-reader
+	$(PYTHON) -B ../tools/test_boostdeck_picker.py
 	./build/test-hud-cds-reader
 	./build/test-boost-config
 	$(PYTHON) -B tests/test_boost_configurable.py
