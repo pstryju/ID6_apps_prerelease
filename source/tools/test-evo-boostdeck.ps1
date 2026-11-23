@@ -1,8 +1,9 @@
 [CmdletBinding()]
-param([string]$Head='169.254.199.119',[switch]$Parked,[Security.SecureString]$Password)
+param([string]$Head='169.254.199.119',[switch]$Parked,[switch]$InventoryOnly,
+    [ValidateRange(0,2147483647)][int]$TargetProcessId=0,[Security.SecureString]$Password)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/EvoDeploy.ps1"
-if(-not $Parked -and (Read-Host 'Auto stoi, silnik pracuje, BoostDeck i inne testery sa zamkniete, overlay HUD wylaczony? Wpisz TAK') -cne 'TAK'){
+if(-not $InventoryOnly -and -not $Parked -and (Read-Host 'Auto stoi, silnik pracuje, BoostDeck i inne testery sa zamkniete, overlay HUD wylaczony? Wpisz TAK') -cne 'TAK'){
     throw 'BoostDeck test cancelled.'
 }
 # Exercise the installed worker, including its installed engine profile and
@@ -16,14 +17,19 @@ $commands=@(
     "cat /var/opt/hmi/data/ID5/Plugins/BoostDeck/engine-profile.txt",
     "echo PROCESS_SNAPSHOT",
     "pidin ar",
+    "echo PROCESS_FAMILY",
+    "pidin family",
     "echo SOCKET_SNAPSHOT",
-    "netstat -an",
+    "netstat -an"
+)
+if($TargetProcessId){$commands+=@('echo PROCESS_DETAILS',"pidin -p $TargetProcessId threads","pidin -p $TargetProcessId fds")}
+if(-not $InventoryOnly){$commands+=@(
     "echo WORKER_TRACE",
     "LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx --cycles 1 --signals 1135 --trace 2>&1",
     'rc=$?',
     'echo BOOSTDECK_WORKER_EXIT=$rc',
     'echo BOOSTDECK_CHECK_COMPLETE'
-)
+)}else{$commands+='echo BOOSTDECK_CHECK_COMPLETE'}
 $scriptText=(($commands -join "`n")+"`n").Replace("`r`n","`n").Replace("`r","`n")
 Initialize-EvoConnection -Head $Head -Password $Password
 $result=Invoke-Evo -Command 'sh -s' -InputBytes ([Text.Encoding]::UTF8.GetBytes($scriptText)) -Activity 'BoostDeck: procesy, porty i jedna seria odczytow MOST'
@@ -37,13 +43,15 @@ $file=Join-Path $folder ([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')+'-boost
 $section='header'
 foreach($line in ($result -split "`n")){
     if($line -match '^PROCESS_SNAPSHOT'){$section='process';continue}
+    if($line -match '^PROCESS_FAMILY'){$section='family';continue}
+    if($line -match '^PROCESS_DETAILS'){$section='details';continue}
     if($line -match '^SOCKET_SNAPSHOT'){$section='socket';continue}
     if($line -match '^WORKER_TRACE'){$section='trace'}
-    if($section -in @('header','trace') -or
+    if($section -in @('header','trace','details') -or
        ($section -eq 'process' -and $line -match 'boost|hud|HmiMain') -or
        ($section -eq 'socket' -and $line -match '4286[0-9]|4287[0-9]')){Write-Host $line}
 }
 Write-Host "BoostDeck diagnostic log: $file"
-if($result -notmatch 'BOOSTDECK_CHECK_COMPLETE' -or $result -notmatch 'BOOSTDECK_WORKER_EXIT=0\s'){
+if($result -notmatch 'BOOSTDECK_CHECK_COMPLETE' -or (-not $InventoryOnly -and $result -notmatch 'BOOSTDECK_WORKER_EXIT=0\s')){
     throw "Installed BoostDeck worker failed. Inspect $file"
 }
