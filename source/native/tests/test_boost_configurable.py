@@ -4,6 +4,7 @@ import os
 import socket
 import subprocess
 import time
+import threading
 import unittest
 
 WORKER=Path(__file__).resolve().parents[1]/'build/test-boost-configurable'
@@ -45,6 +46,17 @@ class ConfigurableMost(unittest.TestCase):
     def test_refused_selected_channel_is_blank(self):
         frames,log=self.collect(1<<10,mode='reject-voltage')
         self.assertFalse(any(mask for mask,values in frames))
+
+    def test_existing_hud_is_asked_to_yield_before_most_opens(self):
+        hud=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);hud.bind(('127.0.0.1',42874));hud.settimeout(3)
+        requests=[]
+        def release():
+            try: requests.append(hud.recv(16))
+            finally: hud.close()
+        thread=threading.Thread(target=release);thread.start()
+        frames,log=self.collect(1<<10)
+        thread.join(4);self.assertFalse(thread.is_alive());self.assertEqual(requests,[b'\x01'])
+        self.assertTrue(any(mask&(1<<10) for mask,values in frames))
 
     def test_diesel_boost_requires_fresh_independent_barometer(self):
         frames,log=self.collect(1,diesel=True)

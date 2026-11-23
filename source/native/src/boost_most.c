@@ -5,8 +5,12 @@
 #include "diagnostic_lease.h"
 #include "gauge_core.h"
 #include "engine_profiles.h"
+#if defined(__QNX__) && defined(BD_CONFIGURABLE)
+int boost_alert_tone(void);
+#endif
 #ifdef BD_CONFIGURABLE
 #include "boost_obd.h"
+#include "gauge_coexistence.h"
 #endif
 #include <poll.h>
 #include <signal.h>
@@ -45,12 +49,16 @@ static const bd_engine_profile* detect_profile(void){
     return identity?&bd_engine_profiles[identity-1]:0;
 }
 int main(int argc,char** argv){
+#if defined(__QNX__) && defined(BD_CONFIGURABLE)
+    if(argc==2&&!strcmp(argv[1],"--alert-tone"))return boost_alert_tone();
+#endif
     const bd_engine_profile* profile=0;const char* selected=0;char setting[16];
     uint64_t due[BD_PROFILE_MAX_READS]={0},observed[BD_COUNT]={0},ambient_at=0;
     unsigned udp_port=BD_UDP_PORT,cycles=0,iteration=0,i;int session=0,trace=0,sock,exit_code=0;
     pid_t parent=getppid();struct sockaddr_in dest;bd_frame frame;double ambient=0;int have_ambient=0;
 #ifdef BD_CONFIGURABLE
     unsigned selected_signals=111;int diesel=0;
+    int active_lock=-1,most_lock=-1;
     uint64_t obd_due[BD_BOOST_OBD_COUNT]={0};
 #endif
     for(i=1;i<(unsigned)argc;++i){
@@ -84,6 +92,21 @@ int main(int argc,char** argv){
     memset(&dest,0,sizeof dest);dest.sin_family=AF_INET;dest.sin_port=htons((uint16_t)udp_port);
     dest.sin_addr.s_addr=htonl(INADDR_LOOPBACK);memset(&frame,0,sizeof frame);
     alarm(30);
+#ifdef BD_CONFIGURABLE
+    // Follow upstream's dashboard/HUD arbitration before opening a DSI client.
+    active_lock=gauge_bind(BOOST_ACTIVE_PORT);most_lock=gauge_bind(BOOST_MOST_PORT);
+    if(active_lock<0||most_lock<0){exit_code=1;goto done;}
+    {
+        const uint64_t until=bd_mono_ms()+3000;int acquired=0;
+        while(running&&bd_mono_ms()<until){
+            int arbitration=gauge_bind(GAUGE_MOST_PORT);
+            if(arbitration>=0){close(arbitration);acquired=1;break;}
+            if(errno!=EADDRINUSE)break;
+            gauge_request_most();poll(0,0,50);
+        }
+        if(!acquired){fputs("HUD still owns MOST; no diagnostic connection opened\n",stderr);exit_code=1;goto done;}
+    }
+#endif
     if(most_open(2000)!=MOST_UP){fputs("BoostDeck MOST unavailable\n",stderr);exit_code=1;goto done;}
     if(!profile)profile=detect_profile();
     if(!profile||!profile->count||profile->count>BD_PROFILE_MAX_READS){
@@ -163,5 +186,13 @@ int main(int argc,char** argv){
     }
 done:
     frame.valid=0;publish(sock,&dest,&frame,observed);
-    alarm(15);if(most_close()!=0)exit_code=1;close(sock);alarm(0);return exit_code;
+    alarm(15);int close_result=most_close();if(close_result!=0)exit_code=1;close(sock);
+#ifdef BD_CONFIGURABLE
+    // If teardown failed, keep arbitration held until the OS destroys the process.
+    if(close_result==0){
+        if(most_lock>=0)close(most_lock);
+        if(active_lock>=0)close(active_lock);
+    }
+#endif
+    alarm(0);return exit_code;
 }

@@ -1,6 +1,9 @@
 #include "hud_sample.h"
 #include "hud_feed.h"
 #include "gauge_core.h"
+#include "drive_frame.h"
+#include "warm_frame.h"
+#include "gauge_coexistence.h"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -8,6 +11,9 @@
 #include <stdio.h>
 
 int main() {
+    assert(HUD_FEED_PORT!=static_cast<int>(WARM_PORT));
+    assert(HUD_STATUS_PORT!=static_cast<int>(LAUNCH_DRIVE_PORT));
+    assert(HUD_FEED_PORT>static_cast<int>(WARM_MOST_PORT) && HUD_STATUS_PORT>static_cast<int>(WARM_MOST_PORT));
     hud_reader reader;hud_reader_init(&reader);hud_sample sample;
     assert(hud_reader_poll(&reader,"169.254.20.21",&sample,0)==0);
     int fd=socket(AF_INET,SOCK_DGRAM,0);assert(fd>=0);

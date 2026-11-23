@@ -106,11 +106,14 @@ public:
         }
     }
     bool get(unsigned i,uint64_t now,double& value){
+        uint64_t sampled=0;return getSample(i,now,value,sampled);
+    }
+    bool getSample(unsigned i,uint64_t now,double& value,uint64_t& sampled){
         if(!ready_||i>=13)return false;
         unsigned channel=i;
         pthread_mutex_lock(&mutex_);
         bool ok=active_&&valid_[channel]&&now>=times_[channel]&&now-times_[channel]<3500;
-        if(ok)value=values_[i];
+        if(ok){value=values_[i];sampled=times_[i];}
         pthread_mutex_unlock(&mutex_);return ok;
     }
 private:

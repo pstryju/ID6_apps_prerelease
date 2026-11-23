@@ -4,3 +4,6 @@
 /source/native/frameworks/
 /source/native/runtime/
 __pycache__/
+.idea
+.obsidian
+.DS_Store

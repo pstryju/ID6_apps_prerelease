@@ -78,6 +78,7 @@ for($i=0;$i -lt 9;$i++){
 foreach($app in @('BoostDeck','ShiftDeck')) {
     [xml]$description=[IO.File]::ReadAllText((Join-Path $stage "$app/$app.xml"))
     if($description.SelectNodes('//button[@id="410" or @id="411"]').Count){$failures.Add("${app}: manual unit options remain")}
+    if($app -eq 'BoostDeck' -and $description.SelectNodes('//hmiState[@id="521" or @id="522" or @id="523"]').Count){$failures.Add('BoostDeck: upstream manual unit pages remain')}
     $workers=@(Get-ChildItem -LiteralPath (Join-Path $stage $app) -Filter '*-qnx' -File)
     if($app -eq 'ShiftDeck' -and $workers.Count){$failures.Add('ShiftDeck: obsolete worker remains')}
     if($app -eq 'BoostDeck' -and ($workers.Count -ne 1 -or $workers[0].Name -ne 'boostdeck-most-qnx')){$failures.Add('BoostDeck: MOST worker missing or obsolete worker remains')}

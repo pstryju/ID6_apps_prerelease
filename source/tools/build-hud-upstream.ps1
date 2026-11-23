@@ -53,6 +53,6 @@ try {
         [IO.File]::WriteAllLines((Join-Path $output "$variant/SHA256SUMS"),[string[]]$sums)
     }
 } finally {$archive.Dispose()}
-$evidence=[ordered]@{renderer_sha256=(Get-FileHash (Join-Path $root 'source/native/hud/hud_shape.cpp')).Hash;package_sha256=(Get-FileHash (Join-Path $root 'packages/hud-gauges.zip')).Hash;nbtaad_revision=$NbtAadRevision;dependency_snapshot_sha256=(Get-FileHash $snapshot).Hash}
+$evidence=[ordered]@{renderer_sha256=(Get-FileHash (Join-Path $root 'source/native/src/workers/hud_shape.cpp')).Hash;package_sha256=(Get-FileHash (Join-Path $root 'packages/hud-gauges.zip')).Hash;nbtaad_revision=$NbtAadRevision;dependency_snapshot_sha256=(Get-FileHash $snapshot).Hash}
 $evidence | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 (Join-Path $output 'build-evidence.json')
 Write-Host 'Prepared Upstream (unchanged) and UpstreamCds (CDS RPM; boost unavailable). No installation performed.'

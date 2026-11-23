@@ -15,51 +15,50 @@ for lib in libAppFramework.A.so libCoreFramework.A.so; do
 done
 c() { qcc -V4.4.2,gcc_ntoarmv7le -Wc,-std=c99 -Wall -Wextra -Werror "$@"; }
 cxx() { qcc -V4.4.2,gcc_ntoarmv7le_gpp -lang-c++ -Wc,-std=gnu++98 -Wall -Wextra -Werror "$@"; }
-c -DPERF_LAB -DBD_STOCK_DME -Isrc -O2 -fPIC -c src/gauge_core.c -o "$out/core.o"
-for item in BoostDeck:plugin ShiftDeck:shift_deck EngineCodes:engine_codes; do
+c -DPERF_LAB -DBD_STOCK_DME -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/gauge_core.c -o "$out/core.o"
+for item in BoostDeck:boost_deck ShiftDeck:shift_deck EngineCodes:engine_codes; do
     app=${item%:*}; src=${item#*:}
     extra=""; if [ "$app" = BoostDeck ]; then extra="-DBD_BOOST_MOST -DBD_CONFIGURABLE"; fi
     core="$out/core.o"
     if [ "$app" = BoostDeck ]; then
-        c -DPERF_LAB -DBD_CONFIGURABLE -Isrc -O2 -fPIC -c src/gauge_core.c -o "$out/configurable-core.o"
+        c -DPERF_LAB -DBD_CONFIGURABLE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/gauge_core.c -o "$out/configurable-core.o"
         core="$out/configurable-core.o"
     fi
-    cxx -DPERF_LAB -DBD_STOCK_DME -DNATIVE_SHIFT_SMOOTH -DBD_NATIVE_CDS $extra -Isrc -Isdk -O2 \
-        -fno-strict-aliasing -fno-exceptions -fPIC -shared "src/$src.cpp" "$core" \
+    cxx -DPERF_LAB -DBD_STOCK_DME -DNATIVE_SHIFT_SMOOTH -DBD_NATIVE_CDS $extra -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 \
+        -fno-strict-aliasing -fno-exceptions -fPIC -shared "src/plugins/$src.cpp" "$core" \
         "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lm -lsocket \
         -Wl,--allow-shlib-undefined "-Wl,-soname,lib$app.so" -o "$out/lib$app.so"
 done
-most="src/most/dsi_bind.c src/most/dsi_client.c src/most/most_link.c src/most/most_proto.c"
-cxx -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared src/light_show.cpp \
+most="src/common/most/dsi_bind.c src/common/most/dsi_client.c src/common/most/most_link.c src/common/most/most_proto.c"
+cxx -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/plugins/beamer.cpp \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" \
     -Wl,--allow-shlib-undefined -Wl,-soname,libBEAMer.so -o "$out/libBEAMer.so"
-c -Isrc -O2 src/beamer_worker.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/beamer-qnx"
-cxx -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared src/road_jet.cpp "$out/core.o" \
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/beamer_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/beamer-qnx"
+cxx -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/plugins/road_jet.cpp "$out/core.o" \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lm -lsocket \
     -Wl,--allow-shlib-undefined -Wl,-soname,libRoadJet.so -o "$out/libRoadJet.so"
-c -Isrc -O2 src/road_jet_worker.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/road-jet-qnx"
-c -Isrc -O2 -fPIC -c src/launch_timer.c -o "$out/launch_timer.o"
-cxx -DPERF_LAB -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared src/launch_deck.cpp "$out/core.o" "$out/launch_timer.o" \
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/road_jet_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/road-jet-qnx"
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/launch_timer.c -o "$out/launch_timer.o"
+cxx -DPERF_LAB -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/plugins/launch_deck.cpp "$out/core.o" "$out/launch_timer.o" \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lm -lsocket \
     -Wl,--allow-shlib-undefined -Wl,-soname,libLaunchDeck.so -o "$out/libLaunchDeck.so"
-c -DNATIVE_FAST -DPERF_LAB -DBD_STOCK_DME -Isrc -O2 src/collector.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/boostdeck-collector-qnx"
-c -DNATIVE_FAST -DPERF_LAB -DSHIFT_DECK_ONLY -Isrc -O2 src/collector.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/shift-deck-qnx"
-c -DENGINE_CODES_ONLY -DPERF_LAB -Isrc -O2 src/collector.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/engine-codes-qnx"
+c -DNATIVE_FAST -DPERF_LAB -DSHIFT_DECK_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/shift_deck_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/shift-deck-qnx"
+c -DENGINE_CODES_ONLY -DPERF_LAB -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/engine_codes_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/engine-codes-qnx"
 c -O2 -static fileops.c -o "$out/gaugedeck-fileops"
-c -DDIAGNOSTIC_PROBE_ONLY -Isrc -O2 src/collector.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/diagnostic-probe-qnx"
-c -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc -O2 src/boost_most.c $most "$out/configurable-core.o" -lm -lsocket -o "$out/boostdeck-most-qnx"
-c -DPERF_LAB -DBD_STOCK_DME -DBD_HUD_SOURCE -Isrc -O2 src/boost_most.c $most "$out/core.o" -lm -lsocket -o "$out/hud-boost-most-qnx"
-c -Isrc -O2 src/most_probe.c $most "$out/core.o" -lm -lsocket -o "$out/most-probe-qnx"
-c -DXDRIVE_ONLY -Isrc -O2 src/collector.c src/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/xdrive-control-qnx"
-cxx -DXDRIVE_ONLY -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared src/mhd_maps.cpp \
+c -DDIAGNOSTIC_PROBE_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/evo_y_collector.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/diagnostic-probe-qnx"
+c -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/boost_most.c src/workers/boost_tone.c $most "$out/configurable-core.o" -lm -lsocket -o "$out/boostdeck-most-qnx"
+c -DPERF_LAB -DBD_STOCK_DME -DBD_HUD_SOURCE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/boost_most.c $most "$out/core.o" -lm -lsocket -o "$out/hud-boost-most-qnx"
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/most_probe.c $most "$out/core.o" -lm -lsocket -o "$out/most-probe-qnx"
+c -DXDRIVE_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/xdrive_control_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/xdrive-control-qnx"
+cxx -DXDRIVE_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/plugins/xdrive_control.cpp \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lsocket \
     -Wl,--allow-shlib-undefined -Wl,-soname,libXDriveControl.so -o "$out/libXDriveControl.so"
-cxx -DPERF_LAB -DBD_STOCK_DME -Isrc -Isdk -O2 -fno-exceptions -fPIC -shared src/hud_app.cpp "$out/core.o" \
+cxx -DPERF_LAB -DBD_STOCK_DME -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/hud_app.cpp "$out/core.o" \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lsocket \
     -Wl,--allow-shlib-undefined -Wl,-soname,libHudTest.so -o "$out/libHudTest.so"
-c -Isrc -O2 -c src/most/dsi_bind.c -o "$out/hud-dsi-bind.o"
-c -Isrc -O2 -c src/most/dsi_client.c -o "$out/hud-dsi-client.o"
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -c src/common/most/dsi_bind.c -o "$out/hud-dsi-bind.o"
+c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -c src/common/most/dsi_client.c -o "$out/hud-dsi-client.o"
 # HUD trace is quarantined after a target exit-time SIGSEGV and HU restart.
 # Do not build a runnable observer until offline lifecycle/registration audit.
-cxx -DPERF_LAB -DBD_STOCK_DME -Isrc -Ivendor/hud -O2 -fexceptions src/hud_display.cpp vendor/hud/hud_core.cpp \
+cxx -DPERF_LAB -DBD_STOCK_DME -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Ivendor/hud -O2 -fexceptions src/hud_display.cpp vendor/hud/hud_core.cpp \
     "$out/hud-dsi-bind.o" "$out/hud-dsi-client.o" "$out/core.o" -lsocket -lm -o "$out/hud-display-qnx"

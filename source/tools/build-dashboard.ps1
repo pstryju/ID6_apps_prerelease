@@ -42,7 +42,7 @@ try {
         $folder = Join-Path $stage $app
         New-Item -ItemType Directory -Force $folder | Out-Null
         foreach ($extension in @('manifest', 'xml')) {
-            $resource="plugin/$app.$extension"
+            $resource="manifests/$app.$extension"
             Copy-Item -LiteralPath (Join-Path $native $resource) -Destination (Join-Path $folder "$app.$extension")
         }
         $library = Join-Path $output "lib$app.so"
@@ -95,6 +95,11 @@ try {
 foreach($app in @('BoostDeck','ShiftDeck')) {
     $path=Join-Path $stage "$app/$app.xml"
     [xml]$description=[IO.File]::ReadAllText($path)
+    if($app -eq 'BoostDeck'){
+        foreach($node in @($description.SelectNodes('//hmiState[@id="521" or @id="522" or @id="523"] | //hmiAction[@target="521" or @target="522" or @target="523"] | //hmiState[@id="520"]//button[@action="521" or @action="522" or @action="523"]'))){
+            $null=$node.ParentNode.RemoveChild($node)
+        }
+    }
     foreach($node in @($description.SelectNodes('//button[@id="410" or @id="411"]'))) {
         $null=$node.ParentNode.RemoveChild($node)
     }

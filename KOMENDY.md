@@ -210,7 +210,7 @@ Po przebudowaniu pakietu zainstaluj BoostDeck razem z nowym workerem:
 .\Install-Evo.cmd -Apps BoostDeck
 ```
 
-W aplikacji wybierz **OPTIONS -> Configure gauges -> Gauge 1..9** i przypisz
+W aplikacji wybierz **OPTIONS -> BoostDeck settings -> Configure gauges -> Gauge 1..9** i przypisz
 odczyt do każdej pozycji. Układy benzyny i Diesla oraz kolor są zapisywane poza
 folderem aplikacji. Domyślnie pozostają nasze odczyty, z RPM i temperaturą oleju.
 Jednostki temperatury i prędkości są pobierane z Evo; ręcznych opcji jednostek

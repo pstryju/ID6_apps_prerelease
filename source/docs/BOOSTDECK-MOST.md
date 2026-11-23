@@ -109,7 +109,7 @@ experimental `auto` and the unfilled B48/N13 entries are described in
 
 ## Configurable nine-tile Evo Y build
 
-The current candidate exposes OPTIONS -> Configure gauges -> Gauge 1..9.
+The current candidate exposes OPTIONS -> BoostDeck settings -> Configure gauges -> Gauge 1..9.
 Each position selects a signal independently, including repeated signals.
 Gasoline and Diesel have separate persistent layouts in
 `/var/opt/hmi/data/ID5/BoostDeck.signals`; selection and color survive replacing
