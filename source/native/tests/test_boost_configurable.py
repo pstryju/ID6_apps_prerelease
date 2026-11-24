@@ -10,14 +10,31 @@ import unittest
 WORKER=Path(__file__).resolve().parents[1]/'build/test-boost-configurable'
 
 class ConfigurableMost(unittest.TestCase):
-    def test_occupied_boost_ports_report_failure_without_diagnostic_reads(self):
-        for port in (42871,42875):
-            with self.subTest(port=port), socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as owner:
-                owner.bind(('127.0.0.1',port))
+    def test_occupied_activity_marker_keeps_valid_gauges(self):
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as owner:
+            owner.bind(('127.0.0.1',42871))
+            frames,log=self.collect(1<<10)
+            self.assertIn('Collecting gauges without HUD sharing',log)
+            self.assertTrue(any(mask&(1<<10) for mask,values in frames))
+
+    def test_hud_refusing_to_yield_still_blocks_most_with_busy_activity_marker(self):
+        with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as hud, socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as activity:
+            hud.bind(('127.0.0.1',42874));activity.bind(('127.0.0.1',42871))
+            result=subprocess.run([str(WORKER),'--cycles','1','--trace'],
+                env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=6)
+            self.assertEqual(result.returncode,1)
+            self.assertIn('HUD still owns MOST',result.stderr.decode())
+            self.assertNotIn('MOST connected',result.stderr.decode())
+
+    def test_occupied_most_lock_still_blocks_reads_with_busy_activity_marker(self):
+        for busy_activity in (False,True):
+            with self.subTest(busy_activity=busy_activity), socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as most, socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as activity:
+                most.bind(('127.0.0.1',42875))
+                if busy_activity: activity.bind(('127.0.0.1',42871))
                 result=subprocess.run([str(WORKER),'--cycles','1','--trace'],
                     env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=5)
                 self.assertEqual(result.returncode,1)
-                self.assertIn(f'port {port} unavailable',result.stderr.decode())
+                self.assertIn('port 42875 unavailable',result.stderr.decode())
                 self.assertIn('no diagnostic connection opened',result.stderr.decode())
                 self.assertNotIn('MOST connected',result.stderr.decode())
 

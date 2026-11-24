@@ -1,5 +1,28 @@
 # BoostDeck MOST candidate / F30 N20 / Evo Y
 
+## Startup regression after the 20 November build
+
+Merge 792c8b5 added gauge/HUD arbitration to the profile-driven worker.
+It accidentally made activity marker UDP 42871 a mandatory startup lock.
+The upstream `boost_deck_worker.c` already handles EADDRINUSE on this marker
+by collecting gauges without HUD sharing. Our adapted worker instead exited
+with code 1 and empty stderr before opening MOST. This predates popup commit
+1c70087. Vehicle captures show the marker occupied; its owner is unknown.
+
+A controlled old/new worker comparison with the same fake DME reproduces it:
+1eaeb8e returns valid telemetry when 42871 is occupied, while 792c8b5 exits 1
+without opening MOST. Both versions work when the port is free. The owner
+also confirmed that installing 1eaeb8e restored readings on the vehicle.
+
+The fix matches the upstream activity-marker fallback for EADDRINUSE only.
+Other socket failures still stop startup. The actual BoostDeck MOST lock
+(42875), HUD exclusion/yield (42874), and per-request diagnostic lease (42861)
+remain mandatory and unchanged. No SO_REUSEADDR or forced process termination
+is used. Tests cover valid data with a busy marker, refusal with a busy MOST
+lock (including a simultaneously busy marker), and refusal when HUD does not
+yield. ARM compilation and local package verification pass; the fixed build
+has not yet been validated on the vehicle.
+
 ## Result of the parked test
 
 Two temporary probes ran on the owner's Evo Y with the engine idling and HMI

@@ -97,13 +97,20 @@ int main(int argc,char** argv){
     // Follow upstream's dashboard/HUD arbitration before opening a DSI client.
     active_lock=gauge_bind(BOOST_ACTIVE_PORT);
     if(active_lock<0){
-        fprintf(stderr,"BoostDeck activity port %u unavailable: %s; no diagnostic connection opened\n",BOOST_ACTIVE_PORT,strerror(errno));
-        close(sock);return 1;
+        if(errno!=EADDRINUSE){
+            fprintf(stderr,"BoostDeck activity port %u unavailable: %s; no diagnostic connection opened\n",BOOST_ACTIVE_PORT,strerror(errno));
+            close(sock);return 1;
+        }
+        // Match boost_deck_worker: this is a HUD-sharing activity marker,
+        // not the exclusive MOST lock. A busy marker must not disable gauges.
+        // BOOST_MOST_PORT and HUD arbitration below remain mandatory.
+        fputs("BoostDeck HUD sharing port already in use. Collecting gauges without HUD sharing.\n",stderr);
     }
     most_lock=gauge_bind(BOOST_MOST_PORT);
     if(most_lock<0){
         fprintf(stderr,"BoostDeck MOST port %u unavailable: %s; no diagnostic connection opened\n",BOOST_MOST_PORT,strerror(errno));
-        close(active_lock);close(sock);return 1;
+        if(active_lock>=0)close(active_lock);
+        close(sock);return 1;
     }
     {
         const uint64_t until=bd_mono_ms()+3000;int acquired=0;
