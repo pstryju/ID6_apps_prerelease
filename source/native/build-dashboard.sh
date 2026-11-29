@@ -13,8 +13,8 @@ frameworks="$NBTEVO_FRAMEWORKS_DIR"
 for lib in libAppFramework.A.so libCoreFramework.A.so; do
     test -f "$frameworks/$lib" || { echo "Missing $lib" >&2; exit 1; }
 done
-c() { qcc -V4.4.2,gcc_ntoarmv7le -Wc,-std=c99 -Wall -Wextra -Werror "$@"; }
-cxx() { qcc -V4.4.2,gcc_ntoarmv7le_gpp -lang-c++ -Wc,-std=gnu++98 -Wall -Wextra -Werror "$@"; }
+c() { qcc -V4.4.2,gcc_ntoarmv7le -Wc,-std=c99 -D_QNX_SOURCE -Wc,-include -Wc,stddef.h -Wall -Wextra -Werror "$@"; }
+cxx() { qcc -V4.4.2,gcc_ntoarmv7le_gpp -lang-c++ -Wc,-std=gnu++98 -D_QNX_SOURCE -Wall -Wextra -Werror "$@"; }
 c -DPERF_LAB -DBD_STOCK_DME -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/gauge_core.c -o "$out/core.o"
 for item in BoostDeck:boost_deck ShiftDeck:shift_deck EngineCodes:engine_codes; do
     app=${item%:*}; src=${item#*:}

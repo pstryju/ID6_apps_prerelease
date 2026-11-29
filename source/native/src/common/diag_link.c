@@ -225,8 +225,8 @@ static int open_most(struct diag_link *l) {
     if (gauge_port) {
         l->gauge_most_lock = gauge_bind(gauge_port);
         if (l->gauge_most_lock < 0) return -1;
-        // Mark this dashboard before checking HUD ownership. A new HUD worker
-        // will see the mark even after we release the arbitration port.
+        // This fork still offers the optional HUD retired upstream.
+        // Retain its yield handshake before a dashboard opens a MOST client.
         int arbitration = gauge_bind(GAUGE_MOST_PORT);
         if (arbitration < 0) {
             if (errno == EADDRINUSE) gauge_request_most();

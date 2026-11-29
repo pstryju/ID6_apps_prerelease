@@ -1,3 +1,4 @@
+// From inotbarnacle/ID6_apps_prerelease, source/native/src/dme_descriptions.h at a402dd0 (MIT, see LICENSE).
 // Local summaries for code IDs observed on this 340i DME.
 // Reference: https://github.com/gediz/bmw-unified-db (DME8xx/dme8ff_r).
 // English translations are summaries, with corrections for BMW terminology.

@@ -12,7 +12,7 @@ MOST_HEADERS = src/common/most/most_link.h src/common/most/dsi_client.h src/comm
 FAKE_DSI = tests/fake_dsi.c tests/fake_dme.c tests/fake_dsi.h tests/fake_dme.h
 WORKER_COMMON = $(CORE_LINK) $(MOST) tests/fake_most_env.c $(FAKE_DSI) $(HEADERS) $(MOST_HEADERS)
 HOST_LINK = $(CC) $(CFLAGS) -pthread -DMOST_HOST -Isrc/common -Isrc/ipc -Isrc/workers -Itests
-.PHONY: assets launch-assets test
+.PHONY: assets launch-assets test test-launch-records
 
 assets: | build
 	unzip -p ../../packages/dashboard.zip BoostDeck/BoostDeck_ALL_Images.zip > build/boostdeck-base-images.zip
@@ -29,7 +29,7 @@ assets: | build
 build:
 	mkdir -p build
 
-build/boost-deck: src/workers/boost_deck_worker.c $(WORKER_COMMON) | build
+build/boost-deck: src/workers/boost_deck_worker.c src/common/dct_temperature.h $(WORKER_COMMON) | build
 	$(HOST_LINK) $(filter %.c,$^) -lm -o $@
 
 build/shift-deck: src/workers/shift_deck_worker.c $(WORKER_COMMON) | build
@@ -56,7 +56,16 @@ build/xdrive-control: src/workers/xdrive_control_worker.c $(WORKER_COMMON) | bui
 build/exhaust-flap: src/workers/exhaust_flap_worker.c $(WORKER_COMMON) | build
 	$(HOST_LINK) $(filter %.c,$^) -lm -o $@
 
+build/beamer: src/workers/beamer_worker.c $(WORKER_COMMON) | build
+	$(HOST_LINK) $(filter %.c,$^) -lm -o $@
+
+build/road-jet: src/workers/road_jet_worker.c src/ipc/road_jet_frame.h $(WORKER_COMMON) | build
+	$(HOST_LINK) $(filter %.c,$^) -lm -o $@
+
 build/test-core: tests/test_core.c $(CORE) $(HEADERS) | build
+	$(CC) $(CFLAGS) -Isrc/common $(filter %.c,$^) -lm -o $@
+
+build/test-core-locale: tests/test_core_locale.c tests/fixtures/boost_locale_frame.h $(CORE) $(HEADERS) | build
 	$(CC) $(CFLAGS) -Isrc/common $(filter %.c,$^) -lm -o $@
 
 build/test-most: tests/test_most.c $(MOST) $(FAKE_DSI) $(MOST_HEADERS) | build
@@ -72,19 +81,26 @@ build/launch_timer.o: src/common/launch_timer.c src/common/launch_timer.h | buil
 	$(CC) $(CFLAGS) -Isrc/common -c $< -o $@
 
 build/test-launch-records: tests/test_launch_records.cpp build/launch_timer.o src/common/launch_records.h | build
-	$(CXX) $(INCLUDES) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/common $(filter %.cpp %.o,$^) -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/common $(filter %.cpp %.o,$^) -o $@
 
-build/warmdeck-collector: src/workers/warm_deck_worker.c src/ipc/warm_frame.h $(WORKER_COMMON) | build
+build/test-launch-record-io: tests/test_launch_record_io.cpp build/launch_timer.o src/common/launch_records.h | build
+	$(CXX) $(CXXFLAGS) -std=gnu++98 -Wall -Wextra -Werror -Isrc/common $(filter %.cpp %.o,$^) -o $@
+
+test-launch-records: build/test-launch-records build/test-launch-record-io
+	./build/test-launch-records
+	./build/test-launch-record-io
+
+build/warmdeck-collector: src/workers/warm_deck_worker.c src/common/dct_temperature.h src/ipc/warm_frame.h $(WORKER_COMMON) | build
 	$(HOST_LINK) $(filter %.c,$^) -lm -o $@
 
-build/test-warm-progress: tests/test_warm_progress.cpp src/plugins/warm_progress.h src/ipc/warm_frame.h | build
-	$(CXX) $(INCLUDES) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/plugins -Isrc/ipc $< -o $@
+build/test-warm-progress: tests/test_warm_progress.cpp src/plugins/warm_progress.h src/common/warm_units.h src/common/gauge_preferences.h src/ipc/warm_frame.h | build
+	$(CXX) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/plugins -Isrc/common -Isrc/ipc $< -o $@
 
 build/boost-test-core.o: $(CORE) $(HEADERS) | build
 	$(CC) $(CFLAGS) -Isrc/common -c $< -o $@
 
 build/test-boost-preferences: tests/test_boost_preferences.cpp build/boost-test-core.o src/plugins/boost_preferences.h src/common/gauge_preferences.h | build
-	$(CXX) $(INCLUDES) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/plugins -Isrc/common $(filter %.cpp %.o,$^) -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=gnu++98 -Wall -Wextra -Werror -Isrc/plugins -Isrc/common $(filter %.cpp %.o,$^) -o $@
 
 launch-assets:
 	$(PYTHON) ../tools/launch_art.py
@@ -92,10 +108,10 @@ launch-assets:
 MOST_FAKE = tests/fake_dsi.c tests/fake_dme.c
 
 build/test-hud-trace: tests/test_hud_trace.cpp src/hud_trace.h | build
-	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc tests/test_hud_trace.cpp -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc tests/test_hud_trace.cpp -o $@
 
 build/test-hud-core: tests/test_hud_core.cpp vendor/hud/hud_core.cpp $(wildcard vendor/hud/cluster/*.hpp vendor/hud/most/*.hpp) src/hud_feed.h src/hud_lifecycle.h src/hud_rpm_graph.h | build
-	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc -Ivendor/hud tests/test_hud_core.cpp vendor/hud/hud_core.cpp -pthread -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc -Ivendor/hud tests/test_hud_core.cpp vendor/hud/hud_core.cpp -pthread -o $@
 
 build/diagnostic-probe: src/workers/evo_y_collector.c $(WORKER_COMMON) | build
 	$(HOST_LINK) -DDIAGNOSTIC_PROBE_ONLY $(filter %.c,$(filter-out src/controls.c,$^)) -lm -o $@
@@ -107,7 +123,7 @@ build/test-stock-core: tests/test_stock_core.c $(CORE) $(HEADERS) | build
 	$(CC) $(CFLAGS) -Isrc -DPERF_LAB -DBD_STOCK_DME $(filter %.c,$^) -lm -o $@
 
 build/test-cds: tests/test_cds.cpp src/cds_values.h src/cds_telemetry.h | build
-	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc tests/test_cds.cpp -pthread -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -Isrc tests/test_cds.cpp -pthread -o $@
 
 build/test-engine-profiles: tests/test_engine_profiles.c src/engine_profiles.h $(HEADERS) | build
 	$(CC) $(CFLAGS) -DPERF_LAB -DBD_STOCK_DME -Isrc $(filter %.c,$^) -lm -o $@
@@ -122,15 +138,15 @@ build/configurable-core.o: $(CORE) $(HEADERS) | build
 	$(CC) $(CFLAGS) -DPERF_LAB -DBD_CONFIGURABLE -Isrc -c $(CORE) -o $@
 
 build/test-boost-config: tests/test_boost_config.cpp src/boost_cds.h build/configurable-core.o $(HEADERS) | build
-	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc $(filter %.cpp %.o,$^) -lm -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc $(filter %.cpp %.o,$^) -lm -o $@
 
 build/test-boost-configurable: src/boost_most.c src/boost_obd.h src/engine_profiles.h $(HEADERS) $(CORE) tests/boost_most_env.c $(MOST_FAKE) $(MOST) $(MOST_HEADERS) | build
 	$(CC) $(CFLAGS) -DMOST_HOST -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc -Itests $(filter %.c,$^) -pthread -lm -o $@
 
 build/test-hud-cds-reader: tests/test_hud_cds_reader.cpp src/workers/cds_reader.cpp src/ipc/hud_sample.h src/hud_feed.h build/configurable-core.o | build
-	$(CXX) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -Isrc -Ihud $(filter %.cpp %.o,$^) -lm -o $@
+	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -Isrc -Ihud $(filter %.cpp %.o,$^) -lm -o $@
 
-test: build/xdrive-control build/boost-deck build/shift-deck build/mhd-maps build/engine-codes build/test-core build/test-most build/test-diag-link build/bootmod3 build/exhaust-flap build/test-launch-timer build/test-launch-records build/test-boost-preferences build/test-warm-progress build/warmdeck-collector build/mgflasher build/hybriddeck-collector build/test-hud-trace build/test-hud-core build/diagnostic-probe build/stock-collector build/test-stock-core build/test-cds build/test-engine-profiles build/test-boost-most build/test-hud-boost build/configurable-core.o build/test-boost-config build/test-boost-configurable build/test-hud-cds-reader
+test: build/test-core-locale build/beamer build/road-jet test-launch-records build/xdrive-control build/boost-deck build/shift-deck build/mhd-maps build/engine-codes build/test-core build/test-most build/test-diag-link build/bootmod3 build/exhaust-flap build/test-launch-timer build/test-launch-records build/test-boost-preferences build/test-warm-progress build/warmdeck-collector build/mgflasher build/hybriddeck-collector build/test-hud-trace build/test-hud-core build/diagnostic-probe build/stock-collector build/test-stock-core build/test-cds build/test-engine-profiles build/test-boost-most build/test-hud-boost build/configurable-core.o build/test-boost-config build/test-boost-configurable build/test-hud-cds-reader
 	$(PYTHON) -B ../tools/test_boostdeck_picker.py
 	./build/test-hud-cds-reader
 	./build/test-boost-config
@@ -146,10 +162,12 @@ test: build/xdrive-control build/boost-deck build/shift-deck build/mhd-maps buil
 	./build/test-warm-progress
 	./build/test-boost-preferences
 	./build/test-launch-timer
-	./build/test-launch-records
 	./build/test-core
+	./build/test-core-locale
 	./build/test-most
 	./build/test-diag-link
+	$(PYTHON) -B tests/test_udp_ports.py
 	$(PYTHON) -B tests/test_drive_apps.py
+	$(PYTHON) -B tests/test_warm_freshness.py
 	$(PYTHON) -B tests/test_oneshot_most.py
 	$(PYTHON) -B tests/test_transport.py

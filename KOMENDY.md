@@ -1,5 +1,11 @@
 # Komendy projektu
 
+**Stan testów w aucie:** ostatnia potwierdzona działająca wersja BoostDeck to
+`1eaeb8e` z 20 listopada. Poprawka startu przy zajętym porcie HUD `42871`
+(`d2cc090`) oraz merge main do v0.7.20 przeszły testy offline, ale wymagają
+ponownego sprawdzenia w aucie. Nowy build nie jest jeszcze potwierdzonym
+zamiennikiem tej wersji. HUD pozostaje opcją tego forka; upstream go wycofał.
+
 Ściąga dla naszego portu **NBTevo_Y24073J, 1280×480**. Polecenia uruchamiaj
 w **PowerShellu**, z głównego katalogu repozytorium:
 

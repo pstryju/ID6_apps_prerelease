@@ -58,7 +58,15 @@ try {
             try {
                 $entry = $appArchive.GetEntry("$app/${app}_ALL_Images.zip")
                 if (-not $entry) { throw "Missing image archive: $app" }
-                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $folder "${app}_ALL_Images.zip"), $true)
+                if($app -eq 'ShiftDeck'){
+                    # v0.7.18+ adds 21 RPM targets and a moving target marker.
+                    # The old dashboard.zip cannot supply those runtime images.
+                    $shiftImages=Join-Path $native 'manifests/ShiftDeck_ALL_Images.zip'
+                    if(-not (Test-Path -LiteralPath $shiftImages)){throw 'Missing generated ShiftDeck image archive. Run make_drive_apps.py.'}
+                    Copy-Item -LiteralPath $shiftImages -Destination (Join-Path $folder 'ShiftDeck_ALL_Images.zip')
+                }else{
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $folder "${app}_ALL_Images.zip"), $true)
+                }
             } finally { if($package){$appArchive.Dispose()} }
         }
     }
@@ -99,6 +107,11 @@ foreach($app in @('BoostDeck','ShiftDeck')) {
         foreach($node in @($description.SelectNodes('//hmiState[@id="521" or @id="522" or @id="523"] | //hmiAction[@target="521" or @target="522" or @target="523"] | //hmiState[@id="520"]//button[@action="521" or @action="522" or @action="523"]'))){
             $null=$node.ParentNode.RemoveChild($node)
         }
+        # The custom profile-driven MOST worker does not implement the
+        # upstream experimental DCT read; do not expose a nonfunctional option.
+        foreach($node in @($description.SelectNodes('//button[@id="1880"] | //raAction[@id="5750"]'))){$null=$node.ParentNode.RemoveChild($node)}
+    }else{
+        foreach($node in @($description.SelectNodes('//hmiState[@id="102"] | //hmiAction[@id="48"] | //optionComponents/button[@action="48"]'))){$null=$node.ParentNode.RemoveChild($node)}
     }
     foreach($node in @($description.SelectNodes('//button[@id="410" or @id="411"]'))) {
         $null=$node.ParentNode.RemoveChild($node)

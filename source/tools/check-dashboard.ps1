@@ -86,6 +86,18 @@ foreach($app in @('BoostDeck','ShiftDeck')) {
     if($app -eq 'ShiftDeck' -and $workers.Count){$failures.Add('ShiftDeck: obsolete worker remains')}
     if($app -eq 'BoostDeck' -and ($workers.Count -ne 1 -or $workers[0].Name -ne 'boostdeck-most-qnx')){$failures.Add('BoostDeck: MOST worker missing or obsolete worker remains')}
 }
+[xml]$shiftLayout=[IO.File]::ReadAllText((Join-Path $stage 'ShiftDeck/ShiftDeck.xml'))
+if($shiftLayout.SelectSingleNode('//hmiState[@id="102"]') -or $shiftLayout.SelectSingleNode('//optionComponents/button[@action="48"]')){$failures.Add('ShiftDeck: manual speed page remains despite CDS units')}
+$shiftImages=[IO.Compression.ZipFile]::OpenRead((Join-Path $stage 'ShiftDeck/ShiftDeck_ALL_Images.zip'))
+try{
+    for($i=0;$i -le 20;$i++){
+        foreach($base in @(57000,57030)){
+            if(-not $shiftImages.GetEntry("$($base+$i).png")){$failures.Add("ShiftDeck: missing runtime target image $($base+$i)")}
+        }
+        if(-not $shiftLayout.SelectSingleNode("//raAction[@id='$($i+400)']") -or -not $shiftLayout.SelectSingleNode("//button[@action='$($i+400)']")){$failures.Add("ShiftDeck: missing RPM target action $($i+400)")}
+    }
+}finally{$shiftImages.Dispose()}
+if($boostLayout.SelectSingleNode('//button[@id="1880"]')){$failures.Add('BoostDeck: unsupported DCT option exposed in custom MOST build')}
 [xml]$hud=[IO.File]::ReadAllText((Join-Path $stage 'HudTest/HudTest.xml'))
 if(-not $hud.SelectSingleNode('//checkbox[@model="51" and @action="21"]')){$failures.Add('HudTest: off/on checkbox missing')}
 [xml]$xdrive=[IO.File]::ReadAllText((Join-Path $stage 'XDriveControl/XDriveControl.xml'))
