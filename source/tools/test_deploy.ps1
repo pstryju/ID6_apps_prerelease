@@ -153,3 +153,17 @@ foreach($mode in @('install','uninstall')) {
     [IO.File]::WriteAllText((Join-Path $folder "$mode-bootstrap.sh"),(Get-EvoBatchBootstrap -Run $run -Helper $stub),[Text.UTF8Encoding]::new($false))
 }
 Write-Host 'Generated batch bootstrap fixtures for source/native/tests/test_batch_deploy.py.'
+. "$PSScriptRoot/EvoApps.ps1"
+$allNames=@(Resolve-EvoApps @('All'))
+[IO.File]::WriteAllLines((Join-Path $folder 'all-apps.txt'),[string[]]$allNames)
+$allItems=@(foreach($name in $allNames){@{name=$name;hadOriginal=($name -eq 'BoostDeck');files=@(@{name='version';sha256=$hash})}})
+Assert-EvoReceiptApps $allItems
+foreach($mode in @('install','uninstall')){
+    $run=if($mode -eq 'install'){'/EVO_TEST/run'}else{'/EVO_TEST/uninstall'}
+    $plan=if($mode -eq 'install'){Get-EvoInstallScript -Run $run -Items $allItems}else{Get-EvoUninstallScript -Run '/EVO_TEST/run' -Items $allItems -Helper "$run/fileops"}
+    $entries=@(@{name='deploy.sh';bytes=[Text.Encoding]::UTF8.GetBytes($plan+"`n")})
+    if($mode -eq 'install'){foreach($item in $allItems){$entries+=@{name="stage/$($item.name)/version";bytes=$candidateBytes}}}
+    [IO.File]::WriteAllBytes((Join-Path $folder "$mode-all.bundle"),(New-EvoBundle -Helper $stub -Entries $entries))
+    [IO.File]::WriteAllText((Join-Path $folder "$mode-all-bootstrap.sh"),(Get-EvoBatchBootstrap -Run $run -Helper $stub),[Text.UTF8Encoding]::new($false))
+}
+Write-Host "Generated complete install/restore fixtures for all $($allNames.Count) native Evo apps."

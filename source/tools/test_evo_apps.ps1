@@ -1,0 +1,32 @@
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot/EvoApps.ps1"
+function Reject([scriptblock]$Action){
+    $rejected=$false
+    try{& $Action}catch{$rejected=$true}
+    if(-not $rejected){throw 'Invalid input was accepted.'}
+}
+$all=@(Resolve-EvoApps @('All'))
+if($all.Count -ne 13){throw 'All must cover the thirteen native Evo apps.'}
+$root=Split-Path -Parent $PSScriptRoot
+$manifests=@(Get-ChildItem (Join-Path $root 'native/manifests') -Filter '*.manifest' | ForEach-Object {$_.BaseName})
+if(@(Compare-Object $all $manifests).Count){throw 'App selection differs from the available native menus.'}
+$single=@(Resolve-EvoApps @('warmdeck'))
+if($single.Count -ne 1 -or $single[0] -cne 'WarmDeck'){throw 'Case-insensitive input did not produce a canonical target path.'}
+$selection=@(Resolve-EvoApps @('WarmDeck,HybridDeck','WarmDeck'))
+if($selection.Count -ne 2){throw 'CSV selection or deduplication failed.'}
+Reject {Resolve-EvoApps @('All','../Bad')}
+Reject {Resolve-EvoApps @('WarmDeck,')}
+Reject {Resolve-EvoApps @()}
+if(@(Get-EvoAppFiles 'MhdMaps') -notcontains 'exhaust-flap-worker-qnx'){throw 'MHD requires its independent exhaust worker.'}
+if(@(Get-EvoAppFiles 'Bootmod3Suite') -notcontains 'LICENSE.txt'){throw 'Bootmod3 license missing.'}
+if(@(Get-EvoAppFiles 'HudTest' 'UpstreamCds') -notcontains 'hud-shape-qnx'){throw 'HUD variant worker mismatch.'}
+if((Get-Command "$PSScriptRoot/install-dashboard.ps1").Parameters.ContainsKey('AppSet')){throw 'Obsolete app groups remain.'}
+$items=@(foreach($app in $all){@{name=$app;hadOriginal=$true;files=@(@{name='version';sha256=('a'*64)})}})
+Assert-EvoReceiptApps $items
+$legacy=@(foreach($name in @('AbiSmoke','CdsProbe')){@{name=$name;hadOriginal=$false;files=@(@{name='version';sha256=('a'*64)})}})
+Assert-EvoReceiptApps ($items+$legacy)
+Reject {Assert-EvoReceiptApps ($items+@{name='Unknown';hadOriginal=$false;files=@(@{name='version';sha256=('a'*64)})})}
+Reject {Assert-EvoReceiptApps ($items+@($items[0]))}
+Reject {Assert-EvoReceiptApps @(@{name='WarmDeck';hadOriginal=$true;files=@(@{name='../escape';sha256=('a'*64)})})}
+Reject {Assert-EvoReceiptApps @(@{name='WarmDeck';hadOriginal=$true;files=@(@{name='version';sha256='broken'})})}
+Write-Host 'Native Evo app selection and restoration: All=13, CSV/canonical names, complete worker sets, historical receipts and invalid records verified.'

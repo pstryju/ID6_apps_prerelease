@@ -18,12 +18,13 @@ cd C:\Users\pawel\Developer\ID6_apps
 | Cel | Komenda |
 | --- | --- |
 | Sprawdzenie SSH | `.\Test-Evo-SSH.cmd` |
-| Instalacja BoostDeck + ShiftDeck | `.\Install-Evo.cmd` |
+| Instalacja BoostDeck (domyślnie) | `.\Install-Evo.cmd` |
+| Instalacja BoostDeck i ShiftDeck | `.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck` |
+| Instalacja wszystkich 13 aplikacji | `.\Install-Evo.cmd -Apps All` |
 | Instalacja Engine Fault Codes | `.\Install-Evo.cmd -Apps EngineCodes` |
 | HUD z łukiem z main, RPM z CDS | `.\Install-Evo.cmd -Apps HudTest -HudVariant UpstreamCds` |
 | Oryginalny HUD z main, odczyty HSFZ | `.\Install-Evo.cmd -Apps HudTest -HudVariant Upstream` |
 | Instalacja xDrive Control | `.\Install-Evo.cmd -Apps XDriveControl` |
-| Instalacja LaunchDeck, Road Jet i BEAMer | `.\Install-Evo.cmd -AppSet Activities` |
 | Instalacja LaunchDeck | `.\Install-Evo.cmd -Apps LaunchDeck` |
 | Instalacja Road Jet | `.\Install-Evo.cmd -Apps RoadJet` |
 | Instalacja BEAMer | `.\Install-Evo.cmd -Apps BEAMer` |
@@ -41,26 +42,45 @@ Domyślne IP Evo to **169.254.199.119**, a gateway diagnostyczny to
 pliku `.local/evo-auth.ps1`; jeśli go nie ma, skrypt zapyta o hasło.
 Instalator sprawdza kompletność plików i sumy SHA-256 — najpierw wykonaj build.
 
-## Zestawy aplikacji i profile silnika
+## Wybór aplikacji i profil silnika
+
+Bez parametrów instalator wybiera tylko **BoostDeck**. Parametr `-Apps` przyjmuje
+nazwę aplikacji, listę nazw po przecinku albo `All`. Nie ma już parametru
+`-AppSet` ani grup aplikacji.
 
 ```powershell
-.\Install-Evo.cmd -AppSet Gauges
-.\Install-Evo.cmd -AppSet Core
-.\Install-Evo.cmd -AppSet All
-.\Install-Evo.cmd -AppSet Extras
+.\Install-Evo.cmd -Apps BoostDeck
+.\Install-Evo.cmd -Apps WarmDeck
+.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck
+.\Install-Evo.cmd -Apps All
+.\Install-Evo.cmd -Apps All -WhatIf
 ```
 
-| Zestaw | Aplikacje |
-| --- | --- |
-| `Gauges` — domyślny | BoostDeck, ShiftDeck |
-| `Core` | ShiftDeck, EngineCodes |
-| `All` | BoostDeck, ShiftDeck, EngineCodes |
-| `Extras` | HudTest, XDriveControl, LaunchDeck, RoadJet, BEAMer |
-| `Activities` | LaunchDeck, RoadJet, BEAMer |
+`All` instaluje wszystkie **13 natywnych aplikacji Evo**, łącznie z trzema menu
+tuningu, xDrive i zachowanym HUD. Nie przełącza wariantu interfejsu na pełnoekranowy
+i nie instaluje portów EntryNav2.
 
-`All` nie obejmuje `Extras`. Parametr `-Apps` ma pierwszeństwo przed zestawem.
-Instalacja xDrive dodaje menu, ale nie przełącza napędu. HUD jest domyślnie
-wyłączony i wymaga włączenia w aplikacji.
+| Nazwa w `-Apps` | Aplikacja |
+| --- | --- |
+| `BoostDeck` | Zegary silnika; domyślny wybór |
+| `ShiftDeck` | Obrotomierz i shift lights |
+| `EngineCodes` | Engine Fault Codes |
+| `HudTest` | HUD; wariant wybiera `-HudVariant` |
+| `XDriveControl` | xDrive Control |
+| `LaunchDeck` | Pomiar przyspieszenia |
+| `RoadJet` | Road Jet |
+| `BEAMer` | BEAMer |
+| `WarmDeck` | Temperatury i rozgrzewanie |
+| `HybridDeck` | Dane napędu hybrydowego |
+| `MhdMaps` | MHD+ Suite, wraz z osobnym workerem klapy |
+| `Bootmod3Suite` | Bootmod3 Suite |
+| `MgFlasher` | MG Flasher |
+
+Instalacja dodaje menu; nie uruchamia poleceń sterujących ECU. Dostępność funkcji
+zależy od modułów i oprogramowania samochodu. HUD jest początkowo wyłączony.
+`Uninstall-Evo.cmd` wycofuje całą ostatnią instalację, również tę obejmującą `All`,
+i przywraca poprzednie foldery. Samo usunięcie menu nie cofa ustawień wysłanych
+wcześniej z aplikacji do samochodu.
 
 ```powershell
 # Obecny N20 — także domyślna konfiguracja bez podania parametru:
@@ -118,8 +138,8 @@ komputerze to `C:\Users\pawel\evo` oraz
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\build-dashboard.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\check-dashboard.ps1
-.\Install-Evo.cmd -AppSet All -WhatIf
-.\Install-Evo.cmd -AppSet Extras -WhatIf
+.\Install-Evo.cmd -Apps All -WhatIf
+.\Install-Evo.cmd -Apps HudTest -WhatIf
 ```
 
 Build przygotowuje pliki w `source/native/out/dashboard/candidate/` i sumy
@@ -138,6 +158,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\build-dashboa
 Test transportu Windows i przygotowanie lokalnych fixture'ów wdrażania:
 
 ```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\test_evo_apps.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\test_deploy.ps1
 ```
 
@@ -199,14 +220,14 @@ Więcej informacji: [testy w aucie](TESTY-W-AUCIE.md),
 [HUD, xDrive i wydech](source/docs/HUD-XDRIVE-EXHAUST.md).
 
 LaunchDeck, Road Jet i BEAMer są budowane z lokalnymi bibliotekami Evo.
-`Activities` dodaje tylko ich menu; BEAMer zaczyna sekwencję dopiero po
+Instalator dodaje tylko ich menu; BEAMer zaczyna sekwencję dopiero po
 wybraniu jej w aplikacji i sprawdzeniu obsługiwanego modułu, P oraz postoju.
 Nowe aplikacje korzystają z diagnostyki HSFZ/MOST według kodu upstream,
 a nie z naszego źródła CDS. MOST adresuje tylko DME: nie zastępuje odczytu
 kąta kierownicy z ICM ani sterowania światłami przez FEM. Nie są jeszcze
 sprawdzone na tym aucie.
 
-Po instalacji zestawu `Activities`, `.\Uninstall-Evo.cmd` przywraca stan
+Po wspólnej instalacji tych aplikacji, `.\Uninstall-Evo.cmd` przywraca stan
 sprzed tej instalacji wszystkich trzech aplikacji. Wyniki LaunchDeck i jego
 preferencje są przechowywane poza folderem Plugins i pozostają po deinstalacji.
 ## Konfigurowanie kafelków BoostDeck
@@ -239,7 +260,7 @@ ponowna instalacja całego folderu może zresetować zapisany stan.
 `-HudVariant Upstream` instaluje pliki z `packages/hud-gauges.zip` bez zmian.
 Ten oryginał odczytuje RPM i boost przez HSFZ, więc wymaga działającego gatewaya.
 `-HudVariant Legacy` wybiera naszą dotychczasową linię RPM. Parametr domyślnie
-pozostaje `Legacy`, także w zestawie `Extras`; nowy łuk wybieraj jawnie.
+pozostaje `Legacy`, nowy łuk wybieraj jawnie.
 
 Warianty zastępują ten sam folder HudTest i nie powinny działać jednocześnie.
 Po instalacji wykonaj standardowy ręczny restart iDrive. `.\Uninstall-Evo.cmd`

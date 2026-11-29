@@ -1,0 +1,55 @@
+# Shared native Evo app inventory for building, installing and restoring.
+$script:EvoApps = [ordered]@{
+    BoostDeck     = @{ package='dashboard.zip'; images=$true; workers=@('boostdeck-most-qnx'); gateway=$false }
+    ShiftDeck     = @{ package='dashboard.zip'; images=$true; workers=@(); gateway=$false }
+    EngineCodes   = @{ package='dashboard.zip'; images=$true; workers=@('engine-codes-qnx'); gateway=$true }
+    HudTest       = @{ package='hud-gauges.zip'; images=$false; workers=@('hud-display-qnx'); gateway=$false }
+    XDriveControl = @{ package='xdrive.zip'; images=$false; workers=@('xdrive-control-qnx'); gateway=$true }
+    LaunchDeck    = @{ package='launchdeck.zip'; images=$true; workers=@('shift-deck-qnx'); gateway=$true }
+    RoadJet       = @{ package='road-jet.zip'; images=$true; workers=@('road-jet-qnx'); gateway=$true }
+    BEAMer        = @{ package='beamer.zip'; images=$true; workers=@('beamer-qnx'); gateway=$true }
+    WarmDeck      = @{ package='warmdeck.zip'; images=$true; workers=@('warmdeck-collector-qnx'); gateway=$true }
+    HybridDeck    = @{ package='hybriddeck.zip'; images=$true; workers=@('hybriddeck-collector-qnx'); gateway=$true }
+    MhdMaps       = @{ package='dashboard.zip'; images=$true; workers=@('mhd-maps-qnx','exhaust-flap-worker-qnx'); gateway=$true }
+    Bootmod3Suite = @{ package='bootmod3.zip'; images=$true; workers=@('bootmod3-qnx'); gateway=$true }
+    MgFlasher     = @{ package='mgflasher.zip'; images=$true; workers=@('mgflasher-qnx'); gateway=$true }
+}
+
+function Resolve-EvoApps([string[]]$Selection) {
+    $names=@($Selection | ForEach-Object {$_ -split ','} | ForEach-Object {$_.Trim()} | Select-Object -Unique)
+    if(-not $names.Count -or '' -in $names){throw 'Select an app with -Apps Name, or use -Apps All.'}
+    foreach($name in $names){
+        if($name -ne 'All' -and -not $script:EvoApps.Contains($name)){
+            throw "Unknown app '$name'. Choose All or: $($script:EvoApps.Keys -join ', ')."
+        }
+    }
+    if('All' -in $names){return @($script:EvoApps.Keys)}
+    # Canonical names become filesystem paths on a case-sensitive target.
+    return @($script:EvoApps.Keys | Where-Object {$_ -in $names})
+}
+
+function Get-EvoAppFiles([string]$Name,[string]$HudVariant='Legacy') {
+    if(-not $script:EvoApps.Contains($Name)){throw "Unknown app: $Name"}
+    $definition=$script:EvoApps[$Name]
+    $files=@("$Name.manifest","$Name.xml","lib$Name.so")
+    if($definition.images){$files+="${Name}_ALL_Images.zip"}
+    if($Name -eq 'HudTest' -and $HudVariant -ne 'Legacy'){$files+='hud-shape-qnx'}
+    else{$files+=@($definition.workers)}
+    if($Name -in @('HudTest','XDriveControl','Bootmod3Suite')){$files+='LICENSE.txt'}
+    if($Name -eq 'HudTest'){$files+='NOTICE.txt'}
+    return $files
+}
+
+function Assert-EvoReceiptApps([object[]]$Items) {
+    if(-not $Items.Count -or $Items.Count -gt ($script:EvoApps.Count+2)){throw 'Invalid receipt app count.'}
+    $names=@{}
+    foreach($item in $Items){
+        # Historical test deployments must remain removable too.
+        if(($item.name -notin @('AbiSmoke','CdsProbe') -and -not $script:EvoApps.Contains($item.name)) -or $names.ContainsKey($item.name)){throw 'Invalid app in receipt.'}
+        $names[$item.name]=$true
+        if($item.hadOriginal -isnot [bool] -or -not @($item.files).Count){throw 'Invalid original-app record.'}
+        foreach($file in $item.files){
+            if($file.name -notmatch '^[A-Za-z0-9_.-]+$' -or $file.name -in @('.','..') -or $file.sha256 -notmatch '^[a-f0-9]{64}$'){throw 'Invalid file in receipt.'}
+        }
+    }
+}

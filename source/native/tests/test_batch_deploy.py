@@ -67,6 +67,30 @@ class BatchDeployTest(unittest.TestCase):
         self.assertFalse((self.root/'Plugins/ShiftDeck').exists())
         self.assertFalse((self.root/'lock').exists())
 
+    def test_all_thirteen_apps_install_and_restore(self):
+        names=(FIXTURES/'all-apps.txt').read_text().splitlines()
+        self.assertEqual(len(names),13)
+        result=self.execute('install-all')
+        self.assertEqual(result.returncode,0,result.stderr)
+        for name in names:
+            self.assertEqual((self.root/'Plugins'/name/'version').read_text(),'candidate')
+        result=self.execute('uninstall-all')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual((self.root/'Plugins/BoostDeck/version').read_text(),'original')
+        for name in names:
+            if name!='BoostDeck': self.assertFalse((self.root/'Plugins'/name).exists())
+
+    def test_all_apps_final_failure_rolls_back_every_folder(self):
+        def mutate(data):
+            return data.replace(b"echo 'Verifying installed files in Plugins'",
+                b"echo corrupt > '"+str(self.root/'Plugins/MgFlasher/version').encode()+b"'")
+        result=self.execute('install-all',mutate=mutate)
+        self.assertNotEqual(result.returncode,0)
+        self.assertEqual((self.root/'Plugins/BoostDeck/version').read_text(),'original')
+        for name in (FIXTURES/'all-apps.txt').read_text().splitlines():
+            if name!='BoostDeck': self.assertFalse((self.root/'Plugins'/name).exists())
+        self.assertEqual((self.root/'run/STATUS').read_text().strip(),'rolledback')
+
     def test_failed_final_verification_rolls_back_all_apps(self):
         def mutate(data):
             return data.replace(b"echo 'Verifying installed files in Plugins'",

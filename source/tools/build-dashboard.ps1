@@ -4,6 +4,7 @@ param(
     [string]$Image = 'qnx650-sdk'
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/EvoApps.ps1"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $docker = Join-Path $env:LOCALAPPDATA 'Programs\DockerDesktop\resources\bin\docker.exe'
 $license = Join-Path $QnxDirectory '.local-qnx\config\license\licenses'
@@ -38,7 +39,7 @@ foreach($app in @('AbiSmoke','CdsProbe')) {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $root 'packages/dashboard.zip'))
 try {
-    foreach ($app in @('BoostDeck', 'ShiftDeck', 'EngineCodes', 'HudTest', 'XDriveControl', 'LaunchDeck', 'RoadJet', 'BEAMer')) {
+    foreach ($app in $script:EvoApps.Keys) {
         $folder = Join-Path $stage $app
         New-Item -ItemType Directory -Force $folder | Out-Null
         foreach ($extension in @('manifest', 'xml')) {
@@ -51,19 +52,20 @@ try {
             $bytes[4] -ne 1 -or $bytes[5] -ne 1 -or [BitConverter]::ToUInt16($bytes, 16) -ne 3 -or
             [BitConverter]::ToUInt16($bytes, 18) -ne 40) { throw "Invalid ARM ELF library: $library" }
         Copy-Item -LiteralPath $library -Destination $folder
-        if ($app -notin @('HudTest','XDriveControl')) {
+        if ($script:EvoApps[$app].images) {
             $appArchive=$archive
-            $package=switch($app){'LaunchDeck'{'launchdeck.zip'} 'RoadJet'{'road-jet.zip'} 'BEAMer'{'beamer.zip'}}
+            $package=if($script:EvoApps[$app].package -ne 'dashboard.zip'){$script:EvoApps[$app].package}else{$null}
             if($package){$appArchive=[IO.Compression.ZipFile]::OpenRead((Join-Path $root "packages/$package"))}
             try {
                 $entry = $appArchive.GetEntry("$app/${app}_ALL_Images.zip")
                 if (-not $entry) { throw "Missing image archive: $app" }
-                if($app -eq 'ShiftDeck'){
+                $generatedImages=Join-Path $native "manifests/${app}_ALL_Images.zip"
+                if(Test-Path -LiteralPath $generatedImages){
+                    Copy-Item -LiteralPath $generatedImages -Destination (Join-Path $folder "${app}_ALL_Images.zip")
+                }elseif($app -eq 'ShiftDeck'){
                     # v0.7.18+ adds 21 RPM targets and a moving target marker.
                     # The old dashboard.zip cannot supply those runtime images.
-                    $shiftImages=Join-Path $native 'manifests/ShiftDeck_ALL_Images.zip'
-                    if(-not (Test-Path -LiteralPath $shiftImages)){throw 'Missing generated ShiftDeck image archive. Run make_drive_apps.py.'}
-                    Copy-Item -LiteralPath $shiftImages -Destination (Join-Path $folder 'ShiftDeck_ALL_Images.zip')
+                    throw 'Missing generated ShiftDeck image archive. Run make_drive_apps.py.'
                 }else{
                     [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $folder "${app}_ALL_Images.zip"), $true)
                 }
@@ -71,13 +73,15 @@ try {
         }
     }
 } finally { $archive.Dispose() }
-foreach ($pair in @(@('EngineCodes','engine-codes-qnx'),@('BoostDeck','boostdeck-most-qnx'),@('XDriveControl','xdrive-control-qnx'),@('HudTest','hud-display-qnx'),@('LaunchDeck','shift-deck-qnx'),@('RoadJet','road-jet-qnx'),@('BEAMer','beamer-qnx'))) {
-    $worker = Join-Path $output $pair[1]
+foreach ($app in $script:EvoApps.Keys) {
+  foreach($workerName in $script:EvoApps[$app].workers){
+    $worker = Join-Path $output $workerName
     $bytes = [IO.File]::ReadAllBytes($worker)
     if ([BitConverter]::ToUInt16($bytes,16) -ne 2 -or [BitConverter]::ToUInt16($bytes,18) -ne 40) {
         throw "Invalid ARM ELF executable: $worker"
     }
-    Copy-Item -LiteralPath $worker -Destination (Join-Path $stage $pair[0])
+    Copy-Item -LiteralPath $worker -Destination (Join-Path $stage $app)
+  }
 }
 $retiredHudBoost=Join-Path $stage 'HudTest/hud-boost-most-qnx'
 if(Test-Path -LiteralPath $retiredHudBoost -PathType Leaf){Remove-Item -LiteralPath $retiredHudBoost}
@@ -91,6 +95,7 @@ $hudLicense=[IO.File]::ReadAllText((Join-Path $root 'source/LICENSE'))+"`n`n"+[I
 Copy-Item -LiteralPath (Join-Path $root 'source/third-party/hud-NOTICE.txt') -Destination (Join-Path $stage 'HudTest/NOTICE.txt')
 $xdriveLicense=[IO.File]::ReadAllText((Join-Path $root 'source/LICENSE'))+"`n`n"+[IO.File]::ReadAllText((Join-Path $root 'source/third-party/idrive7-apps-LICENSE'))
 [IO.File]::WriteAllText((Join-Path $stage 'XDriveControl/LICENSE.txt'),$xdriveLicense)
+[IO.File]::WriteAllText((Join-Path $stage 'Bootmod3Suite/LICENSE.txt'),$xdriveLicense)
 $background=Join-Path $output 'stock-background.png'
 & "$PSScriptRoot/make-stock-background.ps1" -OutputPath $background -NoCaptions
 $imagesPath=Join-Path $stage 'BoostDeck/BoostDeck_ALL_Images.zip'

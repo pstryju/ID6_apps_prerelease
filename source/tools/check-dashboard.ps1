@@ -3,6 +3,7 @@ param(
     [string]$ReadElf = 'C:\Users\pawel\Developer\qnx650-docker\.local-qnx\research\ntoarmv7-readelf.exe'
 )
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot/EvoApps.ps1"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $output = Join-Path $root 'source/native/out/dashboard'
 $stage = Join-Path $output 'candidate'
@@ -20,6 +21,17 @@ $frameworks = foreach ($name in @('libAppFramework.A.so','libCoreFramework.A.so'
     @{ name=$name; sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
 }
 $failures = [Collections.Generic.List[string]]::new()
+$connectors=@{}
+foreach($app in $script:EvoApps.Keys){
+    $folder=Join-Path $stage $app
+    foreach($name in @(Get-EvoAppFiles $app)){
+        if(-not (Test-Path -LiteralPath (Join-Path $folder $name) -PathType Leaf)){$failures.Add("${app}: missing $name")}
+    }
+    [xml]$manifest=[IO.File]::ReadAllText((Join-Path $folder "$app.manifest"))
+    $id=[string]$manifest.plugin.config.dependencies.pluginAppConnector.id
+    if($connectors.ContainsKey($id)){$failures.Add("Duplicate connector $id in $app and $($connectors[$id])")}
+    $connectors[$id]=$app
+}
 $dsiPath=Join-Path $EvoDirectory 'opt/sys/lib/libsys_dsi_base.cpp-ne.so.4'
 $dsiTable=Read-Table $dsiPath
 foreach($symbol in @('DSIInit','DSIClientInit','DSIClientRun','DSIClientStop','DSIClientFree',

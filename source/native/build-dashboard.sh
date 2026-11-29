@@ -30,6 +30,20 @@ for item in BoostDeck:boost_deck ShiftDeck:shift_deck EngineCodes:engine_codes; 
         -Wl,--allow-shlib-undefined "-Wl,-soname,lib$app.so" -o "$out/lib$app.so"
 done
 most="src/common/most/dsi_bind.c src/common/most/dsi_client.c src/common/most/most_link.c src/common/most/most_proto.c"
+# Standard upstream menus/workers use the validated Evo framework pair too.
+# Keep these separate from the custom CDS/MOST BoostDeck and CDS ShiftDeck.
+for item in WarmDeck:warm_deck HybridDeck:hybrid_deck MhdMaps:mhd_maps Bootmod3Suite:bootmod3_suite MgFlasher:mg_flasher; do
+    app=${item%:*}; src=${item#*:}
+    cxx -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 \
+        -fno-strict-aliasing -fno-exceptions -fPIC -shared "src/plugins/$src.cpp" "$out/core.o" \
+        "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lm -lsocket \
+        -Wl,--allow-shlib-undefined "-Wl,-soname,lib$app.so" -o "$out/lib$app.so"
+done
+for item in warmdeck-collector:warm_deck hybriddeck-collector:hybrid_deck mhd-maps:mhd_maps exhaust-flap-worker:exhaust_flap bootmod3:bootmod3_suite mgflasher:mg_flasher; do
+    worker=${item%:*}; src=${item#*:}
+    c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 "src/workers/${src}_worker.c" \
+        src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/$worker-qnx"
+done
 cxx -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 -fno-exceptions -fPIC -shared src/plugins/beamer.cpp \
     "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" \
     -Wl,--allow-shlib-undefined -Wl,-soname,libBEAMer.so -o "$out/libBEAMer.so"

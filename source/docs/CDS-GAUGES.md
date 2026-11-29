@@ -76,7 +76,7 @@ Primary sources inspected:
 
 ## Installation and checks
 
-Run `Install-Evo.cmd -AppSet Gauges` while parked, then restart iDrive manually.
+Run `Install-Evo.cmd -Apps BoostDeck,ShiftDeck` while parked, then restart iDrive manually.
 This replaces BoostDeck and ShiftDeck together, retaining rollback backups.
 Use `Uninstall-Evo.cmd -RunId ID` with this installation's ID to restore them.
 The separate CDS test can remain installed, but close its screen for testing.

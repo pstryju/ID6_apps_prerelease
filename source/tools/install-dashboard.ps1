@@ -1,9 +1,7 @@
 [CmdletBinding(SupportsShouldProcess=$true)]
 param(
     [string]$Head = '169.254.199.119',
-    [ValidateSet('BoostDeck','ShiftDeck','EngineCodes','HudTest','XDriveControl','LaunchDeck','RoadJet','BEAMer')]
-    [string[]]$Apps = @('BoostDeck','ShiftDeck'),
-    [ValidateSet('Core','All','Gauges','Extras','Activities')][string]$AppSet = 'Gauges',
+    [string[]]$Apps = @('BoostDeck'),
     [ValidateSet('Legacy','Upstream','UpstreamCds')][string]$HudVariant = 'Legacy',
     [switch]$Parked,
     [switch]$Legacy,
@@ -15,15 +13,8 @@ param(
     [int]$DisplayHeight = 0
 )
 . "$PSScriptRoot/EvoDeploy.ps1"
-if (-not $PSBoundParameters.ContainsKey('Apps')) {
-    $Apps = switch ($AppSet) {
-        'Gauges' { @('BoostDeck','ShiftDeck') }
-        'Extras' { @('HudTest','XDriveControl','LaunchDeck','RoadJet','BEAMer') }
-        'Activities' { @('LaunchDeck','RoadJet','BEAMer') }
-        'Core' { @('ShiftDeck','EngineCodes') }
-        'All' { @('BoostDeck','ShiftDeck','EngineCodes') }
-    }
-}
+. "$PSScriptRoot/EvoApps.ps1"
+$Apps=@(Resolve-EvoApps $Apps)
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $output = Join-Path $root 'source/native/out/dashboard'
 $candidate = Join-Path $output 'candidate'
@@ -62,24 +53,7 @@ foreach ($app in $Apps) {
         if ($hash -ne $appSums[$relative]) { throw "Local checksum mismatch: $relative" }
         @{ name=$file.Name; sha256=$hash }
     })
-    $expectedNames=@("$app.manifest", "$app.xml", "lib$app.so")
-    if ($app -notin @('HudTest','XDriveControl')) {
-        $worker = switch ($app) {
-            'BoostDeck' { 'boostdeck-most-qnx' }
-            'ShiftDeck' { 'shift-deck-qnx' }
-            'EngineCodes' { 'engine-codes-qnx' }
-            'LaunchDeck' { 'shift-deck-qnx' }
-            'RoadJet' { 'road-jet-qnx' }
-            'BEAMer' { 'beamer-qnx' }
-        }
-        $expectedNames += @("${app}_ALL_Images.zip")
-        if($app -in @('BoostDeck','EngineCodes','LaunchDeck','RoadJet','BEAMer')){$expectedNames += $worker}
-    }
-    if($app -eq 'HudTest'){
-        $hudWorker=if($HudVariant -eq 'Legacy'){'hud-display-qnx'}else{'hud-shape-qnx'}
-        $expectedNames+=@($hudWorker,'LICENSE.txt','NOTICE.txt')
-    }
-    if($app -eq 'XDriveControl'){$expectedNames+=@('xdrive-control-qnx','LICENSE.txt')}
+    $expectedNames=@(Get-EvoAppFiles $app $HudVariant)
     if (@(Compare-Object @($files | ForEach-Object { $_.name }) $expectedNames).Count) { throw "Incomplete or unexpected candidate files: $app" }
     $items += @{ name=$app; connector=$connector; files=$files; hadOriginal=$false }
     Write-EvoStatus "Lokalne pliki OK: $app ($($files.Count) plikow)"
@@ -90,7 +64,7 @@ if (-not [Net.IPAddress]::TryParse($Gateway,[ref]$gatewayAddress) -or $gatewayAd
 $Gateway=$gatewayAddress.ToString()
 Write-Host "Apps: $($Apps -join ', '). Two SSH sessions; no automatic restart."
 if('HudTest' -in $Apps){Write-Host "HUD variant: $HudVariant (replaces the existing HudTest app)"}
-if(@($Apps | Where-Object {$_ -in @('EngineCodes','XDriveControl','LaunchDeck','RoadJet','BEAMer')}).Count){Write-Host "Diagnostic gateway: $Gateway"}
+if(@($Apps | Where-Object {$script:EvoApps[$_].gateway}).Count){Write-Host "Diagnostic gateway: $Gateway"}
 if('BoostDeck' -in $Apps){Write-Host "Engine profile: $EngineProfile (B48/N13 mappings await validation)"}
 if (-not $PSCmdlet.ShouldProcess($Head, "Install $($Apps -join ', ') using one verified bundle")) { return }
 if (-not $Parked -and (Read-Host 'Auto stoi, iDrive jest wlaczone? Wpisz TAK, aby kontynuowac') -cne 'TAK') { throw 'Installation cancelled.' }
@@ -121,7 +95,7 @@ foreach ($item in $items) {
     foreach ($file in $item.files) {
         $entries+=@{name="stage/$($item.name)/$($file.name)"; bytes=[IO.File]::ReadAllBytes((Join-Path $sourceFolders[$item.name] $file.name))}
     }
-    if ($item.name -in @('EngineCodes','XDriveControl','LaunchDeck','RoadJet','BEAMer') -or
+    if ($script:EvoApps[$item.name].gateway -or
         ($item.name -eq 'HudTest' -and $HudVariant -eq 'Upstream')) {
         $bytes=[Text.Encoding]::ASCII.GetBytes($Gateway+"`n")
         $item.files+=@{name='gateway-ip.txt';sha256=(Get-BytesHash $bytes)}

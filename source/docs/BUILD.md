@@ -129,8 +129,17 @@ choices; colors use `BoostDeck.prefs`. The legacy `BoostDeck-EvoY.xml` is no
 longer selected by the current staging script.
 
 LaunchDeck, RoadJet and BEAMer are also cross-built and staged with their
-matching image archives. Select them using `Install-Evo.cmd -AppSet Activities`
+matching image archives. Select them using `Install-Evo.cmd -Apps LaunchDeck,RoadJet,BEAMer`
 or individual `-Apps` names. Their upstream diagnostic paths remain unchanged.
+
+The same build now includes WarmDeck, HybridDeck, MhdMaps (both its map worker
+and independent exhaust worker), Bootmod3Suite and MgFlasher. `-Apps All` selects
+all 13 native Evo apps, including the optional HUD and all three tuning menus.
+With no parameters the installer selects only BoostDeck. Named groups were
+removed; CSV names are supported by the Windows launcher as well as PowerShell.
+The shared inventory is `tools/EvoApps.ps1`. Run `tools/test_evo_apps.ps1` with
+PowerShell, followed by `tools/test_deploy.ps1` and the host batch-deploy tests
+to exercise a complete 13-app install, restore and rollback.
 
 
 The upstream tree is organized as native/src/{common,ipc,plugins,workers},

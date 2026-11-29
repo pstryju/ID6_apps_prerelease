@@ -27,7 +27,7 @@ bez hasla jest kompilowany lokalnie w `.local/ssh/`.
 1. Auto zaparkowane, iDrive wlaczone, komputer podlaczony przewodem ENET.
 2. Sprawdz klucz hosta przy pierwszym polaczeniu przez SSH i zapisz go w
    known_hosts. Skrypty wymagaja zgodnosci tego klucza; nie akceptuja go same.
-3. Uruchom `Install-Evo.cmd` (takze przez dwuklik). Potwierdz, ze auto stoi. Domyslnie instalowane sa **BoostDeck i ShiftDeck** (zestaw Gauges).
+3. Uruchom `Install-Evo.cmd` (takze przez dwuklik). Potwierdz, ze auto stoi. Domyslnie instalowany jest **BoostDeck**. Oba zegary wybierzesz przez `-Apps BoostDeck,ShiftDeck`; wszystkie 13 aplikacji przez `-Apps All`.
 4. Po komunikacie o weryfikacji zrestartuj iDrive recznie, przytrzymujac
    pokretlo glosnosci. Sprawdz **My Vehicle -> BoostDeck / ShiftDeck**, wejscie i wyjscie
    z ekranu oraz kolejne uruchomienie iDrive.
@@ -43,17 +43,17 @@ obslugiwany dla zgodnosci, ale nie jest juz potrzebny:
 .\Uninstall-Evo.cmd
 ```
 
-Opcjonalnie dostepny jest zestaw **Core**: ShiftDeck oraz
+Mozesz wskazac bezposrednio ShiftDeck oraz
 EngineCodes z odczytem i kasowaniem bledow DME. Kasowanie ma osobny ekran
 potwierdzenia i nie wymaga MHD ani Bootmod3. Instalator nie wydaje zadnych
 polecen do ECU; dopiero wybor funkcji w menu uruchamia odpowiedni worker.
 
 ```powershell
-.\Install-Evo.cmd -AppSet Core -Legacy
+.\Install-Evo.cmd -Apps ShiftDeck,EngineCodes -Legacy
 .\Uninstall-Evo.cmd -Legacy
 ```
 
-`-AppSet All` dodaje BoostDeck. Jego kanaly i przeliczenia pochodza z B58,
+`-Apps BoostDeck,ShiftDeck,EngineCodes` dodaje BoostDeck. Jego kanaly i przeliczenia pochodza z B58,
 sa **niezweryfikowane na N20B20** i wymagaja porownania z niezaleznym
 odczytem. Obroty i predkosc ShiftDeck korzystaja ze standardowego OBD,
 ale ich dzialanie na tym aucie rowniez wymaga sprawdzenia. Bramke w tym
@@ -63,10 +63,10 @@ i potwierdzone odczytem OBD z Evo (RPM, predkosc i temperatura).
 Poprzednie biblioteki uzywaly stalego `169.254.21.3`.
 
 ```powershell
-.\Install-Evo.cmd -AppSet All -Gateway 169.254.20.21
+.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck,EngineCodes -Gateway 169.254.20.21
 ```
 
-`Core` instaluje tylko ShiftDeck i EngineCodes. `All` dodaje BoostDeck.
+Lista w `-Apps` wybiera podane aplikacje. `-Apps All` oznacza wszystkie 13 aplikacji, w tym menu tuningu i HUD.
 Parametr `-Gateway` zmienia konfiguracje bez rekompilacji. Po aktualizacji
 aplikacji wykonaj reczny restart iDrive, aby zaladowalo nowe biblioteki.
 
@@ -114,7 +114,7 @@ nie potwierdza wysokosci.
 `-WhatIf` sprawdza lokalne pliki i pokazuje zamiar operacji **bez SSH**:
 
 ```powershell
-.\Install-Evo.cmd -AppSet Core -WhatIf
+.\Install-Evo.cmd -Apps ShiftDeck,EngineCodes -WhatIf
 ```
 
 Zaawansowany wybor aplikacji dziala bezposrednio w PowerShell:
@@ -213,7 +213,7 @@ AbiSmoke i CdsProbe zakonczyly testy i nie sa juz budowane ani instalowane. Przy
 
 ## Zegary CDS - aktualna paczka
 
-`.\Install-Evo.cmd -AppSet Gauges` aktualizuje BoostDeck i ShiftDeck. Oba zegary korzystaja tylko z CDS; BoostDeck ma nowy zestaw 9 pol. Reczny wybor jednostek usuniety: predkosc, temperatury i paliwo z ustawien Evo, moment jawnie w Nm. Restart reczny. Szczegoly: source/docs/CDS-GAUGES.md. Engine Fault Codes zachowuje osobny transport diagnostyczny. Nowe dodatkowe kanaly wymagaja sprawdzenia w aucie.
+`.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck` aktualizuje BoostDeck i ShiftDeck. Oba zegary korzystaja tylko z CDS; BoostDeck ma nowy zestaw 9 pol. Reczny wybor jednostek usuniety: predkosc, temperatury i paliwo z ustawien Evo, moment jawnie w Nm. Restart reczny. Szczegoly: source/docs/CDS-GAUGES.md. Engine Fault Codes zachowuje osobny transport diagnostyczny. Nowe dodatkowe kanaly wymagaja sprawdzenia w aucie.
 
 ## Aktualny BoostDeck MOST
 
@@ -221,4 +221,4 @@ AbiSmoke i CdsProbe zakonczyly testy i nie sa juz budowane ani instalowane. Przy
 
 ## HUD i xDrive - przygotowane offline
 
-Instaluj osobno: `.\Install-Evo.cmd -Apps HudTest` lub `.\Install-Evo.cmd -Apps XDriveControl`. Obie razem: `.\Install-Evo.cmd -AppSet Extras`. Po instalacji restart reczny. HUD jest domyslnie wylaczony; pierwszy wariant ma tekstowe RPM i boost w bar. Profil wyswietlania wymaga proby na postoju. xDrive zachowuje HSFZ; najpierw tylko Read transfer case mode. Przelaczanie napedu wymaga wylaczonego silnika, Park, postoju, hamulca i zgodnych odpowiedzi modulow; profilu tej F30 nie potwierdzono. Deinstalacja menu nie przywraca stanu napedu. `Test-Evo-Exhaust.cmd` tylko odczytuje identyfikacje stock DME i kandydat 60FD, nie otwiera klapy. Szczegoly: source/docs/HUD-XDRIVE-EXHAUST.md.
+Instaluj osobno: `.\Install-Evo.cmd -Apps HudTest` lub `.\Install-Evo.cmd -Apps XDriveControl`. Obie razem: `.\Install-Evo.cmd -Apps HudTest,XDriveControl`. Po instalacji restart reczny. HUD jest domyslnie wylaczony; pierwszy wariant ma tekstowe RPM i boost w bar. Profil wyswietlania wymaga proby na postoju. xDrive zachowuje HSFZ; najpierw tylko Read transfer case mode. Przelaczanie napedu wymaga wylaczonego silnika, Park, postoju, hamulca i zgodnych odpowiedzi modulow; profilu tej F30 nie potwierdzono. Deinstalacja menu nie przywraca stanu napedu. `Test-Evo-Exhaust.cmd` tylko odczytuje identyfikacje stock DME i kandydat 60FD, nie otwiera klapy. Szczegoly: source/docs/HUD-XDRIVE-EXHAUST.md.
