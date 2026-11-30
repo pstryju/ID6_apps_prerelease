@@ -60,6 +60,15 @@ class BatchDeployTest(unittest.TestCase):
         self.assertEqual((self.root/'Plugins/BoostDeck/version').read_text(),'original')
         self.assertFalse((self.root/'Plugins/ShiftDeck').exists())
 
+    def test_first_install_without_plugins_directory(self):
+        (self.root/'Plugins/BoostDeck/version').unlink()
+        (self.root/'Plugins/BoostDeck').rmdir()
+        (self.root/'Plugins').rmdir()
+        result=self.execute('install-fresh')
+        self.assertEqual(result.returncode,0,result.stderr)
+        for app in ('BoostDeck','ShiftDeck'):
+            self.assertEqual((self.root/'Plugins'/app/'version').read_text(),'candidate')
+
     def test_corrupt_package_never_modifies_plugins(self):
         result=self.execute('install',corrupt=True)
         self.assertNotEqual(result.returncode,0)

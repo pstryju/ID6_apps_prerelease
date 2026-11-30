@@ -21,6 +21,7 @@ cd C:\Users\pawel\Developer\ID6_apps
 | Instalacja BoostDeck (domyślnie) | `.\Install-Evo.cmd` |
 | Instalacja BoostDeck i ShiftDeck | `.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck` |
 | Instalacja wszystkich 13 aplikacji | `.\Install-Evo.cmd -Apps All` |
+| Trwała instalacja SCP w systemie HU | `.\Install-Evo.cmd -Apps Scp` |
 | Instalacja Engine Fault Codes | `.\Install-Evo.cmd -Apps EngineCodes` |
 | HUD z łukiem z main, RPM z CDS | `.\Install-Evo.cmd -Apps HudTest -HudVariant UpstreamCds` |
 | Oryginalny HUD z main, odczyty HSFZ | `.\Install-Evo.cmd -Apps HudTest -HudVariant Upstream` |
@@ -81,6 +82,41 @@ zależy od modułów i oprogramowania samochodu. HUD jest początkowo wyłączon
 `Uninstall-Evo.cmd` wycofuje całą ostatnią instalację, również tę obejmującą `All`,
 i przywraca poprzednie foldery. Samo usunięcie menu nie cofa ustawień wysłanych
 wcześniej z aplikacji do samochodu.
+
+### Systemowy SCP
+
+```powershell
+.\Install-Evo.cmd -Apps Scp -WhatIf
+.\Install-Evo.cmd -Apps Scp
+```
+
+To osobny składnik systemowy, instalowany oddzielnie od aplikacji. `All` nadal
+oznacza 13 aplikacji HMI i nie instaluje SCP. Lokalna binarka musi znajdować się
+w pliku `scp` w głównym katalogu repo; plik jest pomijany przez Git.
+
+Instalator przesyła ją bez SCP, przez SSH. Gdy polecenie `scp` już istnieje,
+pomija instalację. W przeciwnym razie instaluje `/fs/sda0/bin/scp`, widoczne jako
+`/bin/scp`, z uprawnieniami `755`. Sprawdza SHA-256 oraz odpowiedź serwera SCP,
+a po zapisie przywraca `/fs/sda0` do trybu tylko do odczytu. Nie restartuje HU.
+Paczka, pomocnik i potwierdzenie SCP są zapisywane w
+`/fs/sda0/var/tmp/ID6AppsScp/<RunId>/`, poza małą partycją `/var`.
+
+`Uninstall-Evo.cmd` wycofa tę instalację, jeśli była ostatnią udaną operacją.
+Można też wskazać jej `-RunId`. Usuwany jest tylko plik z naszej instalacji,
+którego suma nadal odpowiada potwierdzeniu. Istniejącego wcześniej SCP skrypt
+nie podmienia ani nie obejmuje deinstalacją. Kopie robocze są zachowane w
+`/fs/sda0/bin/.id6-scp-<RunId>/`.
+
+Zwykły klient OpenSSH wymaga trybu legacy SCP na Evo:
+
+```powershell
+scp -O -o HostKeyAlgorithms=+ssh-rsa -o MACs=+hmac-sha1 plik root@169.254.199.119:/var/tmp/
+```
+
+Samo zainstalowanie `scp` nie dodaje do HU serwera SFTP.
+W WinSCP wybierz protokół **SCP**, zamiast SFTP.
+
+### Profil silnika BoostDeck
 
 ```powershell
 # Obecny N20 — także domyślna konfiguracja bez podania parametru:
@@ -159,6 +195,7 @@ Test transportu Windows i przygotowanie lokalnych fixture'ów wdrażania:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\test_evo_apps.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\test_evo_scp.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\source\tools\test_deploy.ps1
 ```
 

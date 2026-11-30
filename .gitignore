@@ -1,4 +1,5 @@
 /.local/
+/scp
 /source/native/build/
 /source/native/out/
 /source/native/frameworks/

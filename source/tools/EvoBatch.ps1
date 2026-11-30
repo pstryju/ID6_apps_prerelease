@@ -1,7 +1,9 @@
 # Batch deployment helpers. Dot-source after EvoDeploy.ps1.
 function Get-EvoInventory([string[]]$Apps) {
     $commands=@('set -e', "echo EVO_FIRMWARE=`$(cat /opt/sys/etc/nbt_version.txt)",
-        "test -d '$script:Plugins'", "test ! -L '$script:Plugins'", "test ! -L '$script:Runs'",
+        "if test -L '$script:Plugins'; then echo 'Plugin directory is a symbolic link.' >&2; exit 1; fi",
+        "if test -e '$script:Plugins'; then if test ! -d '$script:Plugins'; then echo 'Plugin path is not a directory.' >&2; exit 1; fi; fi",
+        "if test -L '$script:Runs'; then echo 'Deployment directory is a symbolic link.' >&2; exit 1; fi",
         'LD_LIBRARY_PATH=/opt/sys/lib:/opt/hmi/ID5/lib:/lib:/usr/lib:/boot/lib /opt/sys/bin/LayerManagerControl get screen 0 || true')
     foreach ($directory in @($script:Plugins,'/opt/hmi/ID5/data/ro/Plugins') | Select-Object -Unique) {
         $commands += "for manifest in '$directory'/*/*.manifest; do if test -f `"`$manifest`"; then echo `"EVO_MANIFEST_BEGIN `$manifest`"; cat `"`$manifest`"; echo; echo EVO_MANIFEST_END; fi; done"
@@ -79,6 +81,7 @@ echo 'Checking target firmware and framework fingerprints'
 function Get-EvoInstallScript([string]$Run,[object[]]$Items) {
     $helper="$Run/fileops"
     $commands=@('set -e', (Get-EvoFrameworkChecks $helper),
+        "test ! -L '$script:Plugins'", "mkdir -p '$script:Plugins'",
         "mkdir -p '$Run/backup' '$Run/removed' '$Run/failed'", "mkdir '$script:Lock'",
         "trap `"'$helper' unlock '$script:Lock'`" 0", "trap 'exit 1' 1 2 15")
     foreach ($item in $Items) {

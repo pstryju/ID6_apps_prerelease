@@ -18,6 +18,10 @@ $script:EvoApps = [ordered]@{
 function Resolve-EvoApps([string[]]$Selection) {
     $names=@($Selection | ForEach-Object {$_ -split ','} | ForEach-Object {$_.Trim()} | Select-Object -Unique)
     if(-not $names.Count -or '' -in $names){throw 'Select an app with -Apps Name, or use -Apps All.'}
+    if('Scp' -in $names){
+        if($names.Count -ne 1){throw 'Install the system Scp component separately: -Apps Scp.'}
+        return 'Scp'
+    }
     foreach($name in $names){
         if($name -ne 'All' -and -not $script:EvoApps.Contains($name)){
             throw "Unknown app '$name'. Choose All or: $($script:EvoApps.Keys -join ', ')."

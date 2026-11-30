@@ -15,6 +15,11 @@ param(
 . "$PSScriptRoot/EvoDeploy.ps1"
 . "$PSScriptRoot/EvoApps.ps1"
 $Apps=@(Resolve-EvoApps $Apps)
+if($Apps.Count -eq 1 -and $Apps[0] -eq 'Scp'){
+    & "$PSScriptRoot/install-evo-scp.ps1" -Head $Head -Parked:$Parked -Legacy:$Legacy `
+        -IdentityFile $IdentityFile -Password $Password -WhatIf:$WhatIfPreference
+    return
+}
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $output = Join-Path $root 'source/native/out/dashboard'
 $candidate = Join-Path $output 'candidate'

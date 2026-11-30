@@ -179,7 +179,13 @@ function Invoke-Evo([string]$Command, [byte[]]$InputBytes, [switch]$Bytes, [stri
             $state.clock.Elapsed.TotalSeconds)
         if ($started -and $errorRead -and $process.WaitForExit(1000) -and $process.ExitCode -ne 0) {
             $detail=$errorRead.GetAwaiter().GetResult().Trim()
-            throw "SSH failed ($($process.ExitCode)): $detail`nRemote command: $Command"
+            if(-not $detail){$detail='Remote command failed without stderr.'}
+            if(-not $StreamText -and -not $Bytes -and $buffer.Length){
+                $output=[Text.Encoding]::UTF8.GetString($buffer.ToArray()).Trim()
+                if($output.Length -gt 4096){$output=$output.Substring($output.Length-4096)}
+                $detail+="`nRemote output: $output"
+            }
+            throw "SSH failed ($($process.ExitCode)): $detail`nActivity: $Activity`nRemote command: $Command"
         }
         throw
     } finally {

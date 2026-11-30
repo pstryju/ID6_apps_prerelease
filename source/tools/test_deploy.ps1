@@ -167,3 +167,10 @@ foreach($mode in @('install','uninstall')){
     [IO.File]::WriteAllText((Join-Path $folder "$mode-all-bootstrap.sh"),(Get-EvoBatchBootstrap -Run $run -Helper $stub),[Text.UTF8Encoding]::new($false))
 }
 Write-Host "Generated complete install/restore fixtures for all $($allNames.Count) native Evo apps."
+$fresh=@(foreach($name in @('BoostDeck','ShiftDeck')){@{name=$name;hadOriginal=$false;files=@(@{name='version';sha256=$hash})}})
+$run='/EVO_TEST/run'
+$plan=Get-EvoInstallScript -Run $run -Items $fresh
+$entries=@(@{name='deploy.sh';bytes=[Text.Encoding]::UTF8.GetBytes($plan+"`n")})
+foreach($item in $fresh){$entries+=@{name="stage/$($item.name)/version";bytes=$candidateBytes}}
+[IO.File]::WriteAllBytes((Join-Path $folder 'install-fresh.bundle'),(New-EvoBundle -Helper $stub -Entries $entries))
+[IO.File]::WriteAllText((Join-Path $folder 'install-fresh-bootstrap.sh'),(Get-EvoBatchBootstrap -Run $run -Helper $stub),[Text.UTF8Encoding]::new($false))

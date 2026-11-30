@@ -17,6 +17,8 @@ if($selection.Count -ne 2){throw 'CSV selection or deduplication failed.'}
 Reject {Resolve-EvoApps @('All','../Bad')}
 Reject {Resolve-EvoApps @('WarmDeck,')}
 Reject {Resolve-EvoApps @()}
+if(@(Resolve-EvoApps @('scp'))[0] -cne 'Scp'){throw 'System SCP selection failed.'}
+Reject {Resolve-EvoApps @('Scp','BoostDeck')}
 if(@(Get-EvoAppFiles 'MhdMaps') -notcontains 'exhaust-flap-worker-qnx'){throw 'MHD requires its independent exhaust worker.'}
 if(@(Get-EvoAppFiles 'Bootmod3Suite') -notcontains 'LICENSE.txt'){throw 'Bootmod3 license missing.'}
 if(@(Get-EvoAppFiles 'HudTest' 'UpstreamCds') -notcontains 'hud-shape-qnx'){throw 'HUD variant worker mismatch.'}
