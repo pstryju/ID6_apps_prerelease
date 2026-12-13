@@ -11,15 +11,17 @@
 
 enum { BOOST_ACTIVE_PORT = 42871, SHIFT_ACTIVE_PORT, LAUNCH_ACTIVE_PORT,
        BOOST_MOST_PORT = 42875, SHIFT_MOST_PORT, LAUNCH_MOST_PORT,
-       WARM_ACTIVE_PORT, WARM_MOST_PORT };
-// Retained only for this fork's optional HUD variants, retired upstream.
+       WARM_ACTIVE_PORT, WARM_MOST_PORT, SPORT_ACTIVE_PORT, SPORT_MOST_PORT };
 enum { HUD_TELEMETRY_PORT = 42870, GAUGE_MOST_PORT = 42874 };
 enum { HUD_SAMPLE_RPM = 1, HUD_SAMPLE_BOOST = 2 };
+
 struct hud_telemetry {
     uint64_t sampled_ms;
     unsigned source, valid, rpm;
     int boost_tenths;
 };
+
+enum { DPF_ACTIVE_PORT=42868, DPF_MOST_PORT=42869 };
 static inline struct sockaddr_in gauge_local_address(unsigned port) {
     struct sockaddr_in address;
     memset(&address, 0, sizeof address);

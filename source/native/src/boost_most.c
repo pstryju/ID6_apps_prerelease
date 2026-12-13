@@ -65,7 +65,7 @@ int main(int argc,char** argv){
         if(!strcmp(argv[i],"--session"))session=1;
 #ifdef BD_CONFIGURABLE
         else if(!strcmp(argv[i],"--diesel"))diesel=1;
-        else if(!strcmp(argv[i],"--signals")&&i+1<(unsigned)argc&&argument_number(argv[i+1],1,(1u<<BD_COUNT)-1,&selected_signals))++i;
+        else if(!strcmp(argv[i],"--signals")&&i+1<(unsigned)argc&&argument_number(argv[i+1],1,BD_ALL_MASK(BD_COUNT),&selected_signals))++i;
 #endif
         else if(!strcmp(argv[i],"--trace"))trace=1;
         else if(!strcmp(argv[i],"--profile")&&i+1<(unsigned)argc&&!selected)selected=argv[++i];

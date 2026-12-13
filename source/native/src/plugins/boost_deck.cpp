@@ -1,6 +1,7 @@
 // Native NBT EVO RA plugin. Models are touched only on the HMI dispatcher.
 // Network diagnostics run in the separate collector process, never in HmiMain3D.
 #include "plugin_factory.h"
+#include "deck_accent.h"
 #include "gauge_core.h"
 #include "dial_scales.h"
 #include "diagnostic_worker.h"
@@ -38,6 +39,7 @@ const unsigned kDataUpdateMessage = 0x40000003u;
 const unsigned kPollKey = 0x4244504cu; // BDPL, private to this app
 const unsigned kActivePollIntervalMs = 25u;
 const unsigned kIdlePollIntervalMs = 250u;
+const unsigned kStaleCheckMs = 250u;
 #ifdef BD_CONFIGURABLE
 const char kCollector[] = "/var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx";
 #else
@@ -51,7 +53,7 @@ const char* const kGaugeCaptions[][2] = {
 #include "boost_signals.def"
 #undef SIGNAL
 };
-const unsigned kVerticalFirst = 56100;
+const unsigned kVerticalFirst = 58000;
 const unsigned kVerticalSteps = 20;
 const unsigned kTransparent = 57000;
 const unsigned kDialFirst = 57001;
@@ -88,8 +90,10 @@ class BoostDeck : public bmw::PluginApp {
 #endif
     int fd_;
     unsigned poll_generation_;
+    unsigned gaugeAccent_;
     bd_frame frame_;
     uint64_t received_;
+    uint64_t refreshed_;
     pid_t collector_;
     bool stopping_;
     bool gauges_visible_;
@@ -114,6 +118,9 @@ class BoostDeck : public bmw::PluginApp {
     void restartCollector();
     char labels_[kBarCount][128];
     unsigned images_[kBarCount], dials_[kBarCount];
+    // What each gauge was last built from; an unchanged gauge needs no formatting.
+    struct Shown { bool valid, fresh, circular; unsigned signal, units; double value; };
+    Shown shown_[kBarCount];
     void postPoll();
 public:
     BoostDeck(bmw::IDispatcher& d, bmw::BasicString<char> name, unsigned maj, unsigned mn,
@@ -123,7 +130,7 @@ public:
           cds_(*this), visible_since_(0),
 #endif
           fd_(-1), poll_generation_(0),
-          received_(0), collector_(-1), stopping_(false), gauges_visible_(false),
+          received_(0), refreshed_(0), collector_(-1), stopping_(false), gauges_visible_(false),
           tone_(-1), last_tone_(0), alert_mask_(0),
           retry_at_(0), diesel_(false), editing_(kBarCount) {
         resetDisplay();
@@ -138,17 +145,6 @@ public:
         if (saved) restartCollector();
         updateSettings();
         updateModel(118u,bmw::BasicString<char>(saved ? "" : "Could not save DCT setting"));
-        return true;
-    }
-    template <unsigned Color> bool changeColor(const bmw::Parcel&) {
-        BoostPreferences changed=preferences_;
-        changed.color=Color;
-        if (changed.save(kPreferences)) {
-            preferences_=changed;
-            updateModel(118u,bmw::BasicString<char>(""));
-        } else updateModel(118u,bmw::BasicString<char>("Could not save settings"));
-        updateSettings();
-        refresh();
         return true;
     }
     template <unsigned Row, unsigned Choice> bool changeSetting(const bmw::Parcel&) {
@@ -228,7 +224,7 @@ public:
     void reapCollector() {
         if (collector_ <= 0) return;
         pid_t ended = waitpid(collector_, 0, WNOHANG);
-        if (ended == collector_ || (ended < 0 && errno == ECHILD)) {
+        if (ended == collector_ || (ended<0 && errno==ECHILD && kill(collector_,0)!=0 && errno==ESRCH)) {
             collector_ = -1;
             stopping_ = false;
         }
@@ -251,8 +247,8 @@ public:
     }
     void resetDisplay() {
         memset(&frame_,0,sizeof frame_); memset(labels_,0,sizeof labels_);
-        memset(images_,0,sizeof images_);
-        memset(dials_,0,sizeof dials_);
+        memset(images_,0,sizeof images_); memset(dials_,0,sizeof dials_);
+        memset(shown_,0,sizeof shown_);
         received_=0;
     }
     void refresh();
@@ -283,25 +279,7 @@ bool BoostDeck::onInit() {
     action.m_exec=&Action::execImpl<BoostDeck,&BoostDeck::changeDctTemperature>;
     addHandler(5750u,action);
     typedef bool (*Handler)(void*,const bmw::Parcel&);
-    static const Handler colorHandlers[] = {
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<0> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<1> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<2> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<3> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<4> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<5> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<6> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<7> >,
-        &Action::execImpl<BoostDeck,&BoostDeck::changeColor<kMulticolor> >
-    };
-    typedef char color_handler_count[(sizeof colorHandlers/sizeof colorHandlers[0] ==
-                                      sizeof kColorNames/sizeof kColorNames[0]) ? 1 : -1];
-    (void)sizeof(color_handler_count);
-    for (unsigned i=0;i<sizeof colorHandlers/sizeof colorHandlers[0];++i) {
-        action.m_exec=colorHandlers[i];
-        addHandler(40u+i,action);
-    }
-    static const Handler settingHandlers[][10]={
+    static const Handler settingHandlers[BOOST_SETTING_COUNT][10] = {
 #define C(row, choice) &Action::execImpl<BoostDeck,&BoostDeck::changeSetting<row, choice> >
 #define TWO(row) C(row, 0), C(row, 1)
 #define SIX(row) TWO(row), C(row, 2), C(row, 3), C(row, 4), C(row, 5)
@@ -348,7 +326,8 @@ bool BoostDeck::onInit() {
         action.m_exec=changes[i];
         addHandler(600u+i,action);
     }
-    preferences_.load(kPreferences, sizeof kColorNames / sizeof kColorNames[0]);
+    preferences_.load(kPreferences);
+    gaugeAccent_=id6_native_accent_image()-id6_accent_image_first;
     updateSettings();
     updateAssignments();
 #ifdef BD_CONFIGURABLE
@@ -374,6 +353,8 @@ bool BoostDeck::gaugeVisibility(const bmw::Parcel& event) {
     if (visible) {
         retry_at_=0;
         startVisibleCollector();
+        // The poll loop ends while hidden; a new generation retires any tick still queued.
+        if (fd_>=0) { ++poll_generation_; postPoll(); }
     } else {
         stopCollector();
         stopTone();
@@ -417,11 +398,7 @@ void BoostDeck::startVisibleCollector() {
 
 void BoostDeck::updateSettings() {
     char label[80];
-    snprintf(label,sizeof label,"Gauge color: %s",kColorNames[preferences_.color]);
-    updateModel(110u,bmw::BasicString<char>(label));
     updateModel(1880u,bmw::BasicString<char>(dctTemperatureLabel()));
-    for (unsigned color=0;color<sizeof kColorNames / sizeof kColorNames[0];++color)
-        updateModel(5200u+color,preferences_.color==color);
     for (unsigned row=0;row<BOOST_SETTING_COUNT;++row) {
         char value[32];
         settingValue(preferences_,row,preferences_.choice[row],value,sizeof value);
@@ -438,7 +415,7 @@ void BoostDeck::updateSettings() {
 void BoostDeck::reapTone() {
     if (tone_>0) {
         pid_t ended=waitpid(tone_,0,WNOHANG);
-        if (ended==tone_ || (ended<0 && errno==ECHILD)) tone_=-1;
+        if (ended==tone_ || (ended<0 && errno==ECHILD && kill(tone_,0)!=0 && errno==ESRCH)) tone_=-1;
     }
 }
 
@@ -508,7 +485,7 @@ bool BoostDeck::invokeDataUpdate(unsigned key, const bmw::Parcel& data) {
 #ifdef BD_CONFIGURABLE
     if(generation==poll_generation_)postPoll();
 #else
-    if (fd_>=0 && generation==poll_generation_) postPoll();
+    if (fd_>=0 && generation==poll_generation_ && (gauges_visible_ || collector_>0)) postPoll();
 #endif
     return true;
 }
@@ -520,22 +497,50 @@ void BoostDeck::poll() {
     reapCollector();
     reapTone();
     startVisibleCollector();
-    // A bounded non-blocking drain: at most 8 * 512 bytes per UI tick.
-    char data[BD_MAX_PACKET];
-    for (unsigned n=0;fd_>=0 && n<8;++n) {
-        ssize_t k=recv(fd_,data,sizeof data,0);
+    // A bounded non-blocking drain: at most 8 packets per UI tick. Each accepted packet replaces the one
+    // before it, so what remains is the valid packet with the highest sent_ms (the last one on a tie).
+    // Only that one gets the full parse; the others are ranked by a cheap look at their sent_ms.
+    static char packets[8][BD_MAX_PACKET+1];
+    unsigned long long sent[8];
+    ssize_t sizes[8];
+    unsigned count=0;
+    while (fd_>=0 && count<8) {
+        const ssize_t k=recv(fd_,packets[count],BD_MAX_PACKET,0);
         if (k<=0) break;
+        packets[count][k]=0;
+        sizes[count]=k;
+        sent[count]=0;
+        if (sscanf(packets[count],"%*s %*u %*u %*u %llu",&sent[count])!=1) sent[count]=0;
+        ++count;
+    }
+    bool changed=false;
+    while (gauges_visible_ && !stopping_) {
+        unsigned best=count;
+        for (unsigned n=0;n<count;++n)
+            if (sent[n] && (best==count || sent[n]>=sent[best])) best=n;
+        if (best==count) break;
         bd_frame next;
-        if (gauges_visible_ && !stopping_ && bd_parse(data,static_cast<size_t>(k),&next) &&
+        sent[best]=0; // used up, whether it is accepted or not
+        if (bd_parse(packets[best],static_cast<size_t>(sizes[best]),&next) &&
             !next.demo && next.sent_ms && next.sent_ms<=bd_mono_ms() &&
 #ifdef BD_CONFIGURABLE
             next.sent_ms>=visible_since_ &&
 #endif
             (!received_ || next.sent_ms>=received_)) {
             frame_=next; received_=next.sent_ms; // queued UDP does not reset sample age
+            changed=true;
+            break;
         }
     }
-    refresh();
+    const uint64_t now=bd_mono_ms();
+    if (changed || now-refreshed_>=kStaleCheckMs
+#ifdef BD_CONFIGURABLE
+        || gauges_visible_ // CDS events do not arrive in diagnostic UDP packets.
+#endif
+    ) {
+        refreshed_=now;
+        refresh();
+    }
 }
 
 void BoostDeck::loadAssignments() {
@@ -621,23 +626,27 @@ void BoostDeck::refresh() {
     const bool circular=preferences_.choice[BOOST_STYLE]!=0;
     for (unsigned i=0;i<kBarCount;++i) {
         const unsigned signal=signals_[diesel_][i];
+#ifdef BD_CONFIGURABLE
+        double reading=0;const char* unit="";
+        const bool fresh=shown.sent_ms && bd_is_fresh(&shown,signal,elapsed) &&
+            bd_evo_reading(signal,shown.value[signal],static_cast<unsigned>(temperature),static_cast<unsigned>(speed),reading,unit);
+#else
+        const bool fresh=received_ && bd_is_fresh(&frame_,signal,elapsed);
+#endif
+        const double value=fresh ? shown.value[signal] : 0;
+        const unsigned units=preferences_.units(signal);
+        Shown& previous=shown_[i];
+        if (previous.valid && previous.fresh==fresh && previous.circular==circular && previous.signal==signal &&
+            previous.units==units && previous.value==value) continue;
+        previous.valid=true; previous.fresh=fresh; previous.circular=circular; previous.signal=signal;
+        previous.units=units; previous.value=value;
         char label[128];
         const bool vertical=i==kVerticalSlot;
         const unsigned steps=vertical ? kVerticalSteps : kDialSteps;
         unsigned image=circular ? kTransparent : vertical ? kVerticalFirst : kBarFirst;
         unsigned dial=circular ? kDialFirst : kTransparent;
-        if (shown.sent_ms && bd_is_fresh(&shown,signal,elapsed)) {
-            const double value=shown.value[signal];
-#ifdef BD_CONFIGURABLE
-            double reading=0;const char* unit="";
-            if(!bd_evo_reading(signal,value,static_cast<unsigned>(temperature),static_cast<unsigned>(speed),reading,unit)){
-                if(strcmp(labels_[i],"--")){strcpy(labels_[i],"--");updateModel(300u+i,bmw::BasicString<char>("--"));}
-                if(images_[i]!=image){images_[i]=image;updateModel(320u+i,bmw::ImageID(image));}
-                if(dials_[i]!=dial){dials_[i]=dial;updateModel(330u+i,bmw::ImageID(dial));}
-                continue;
-            }
-#else
-            const unsigned units=preferences_.units(signal);
+        if (fresh) {
+#ifndef BD_CONFIGURABLE
             const char *unit=bd_unit_selected(signal,units);
             double reading=bd_display_selected(signal,value,units);
 #endif
@@ -646,15 +655,13 @@ void BoostDeck::refresh() {
                 signal==BD_RPM || signal==BD_RAIL || signal==BD_ETHANOL ? 0 : 1;
             snprintf(label,sizeof label,"%.*f%s%s",decimals,reading,
                      *unit && *unit!='%' ? " " : "",unit);
-            const unsigned color=preferences_.color;
-            const unsigned palette=color==kMulticolor ? kMulticolor+(i%8) : color;
             const int fill=bd_bar(signal,value);
             if (circular) {
                 const unsigned step=(fill*kCircularSteps+500)/1000;
-                dial+=1+palette*(kCircularSteps+1)+step;
+                dial+=1+gaugeAccent_*(kCircularSteps+1)+step;
             } else {
                 const unsigned step=(fill*steps+500)/1000;
-                if (step) image+=(vertical ? color : palette)*steps+step;
+                if (step) image+=gaugeAccent_*steps+step;
             }
         } else {
             strcpy(label,"--");

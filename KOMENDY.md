@@ -1,5 +1,10 @@
 # Komendy projektu
 
+**Nowe menu z main (merge z 14 grudnia):** DeckAppearance, SportDeck,
+DPFDeck i WiredCarPlay są dostępne w źródłach upstreamu, ale nie są jeszcze
+podłączone i zweryfikowane w naszym lokalnym buildzie/instalatorze PowerShell.
+`-Apps All` obejmuje dotychczasowe 13 aplikacji wymienionych poniżej.
+
 **Stan testów w aucie:** ostatnia potwierdzona działająca wersja BoostDeck to
 `1eaeb8e` z 20 listopada. Poprawka startu przy zajętym porcie HUD `42871`
 (`d2cc090`) oraz merge main do v0.7.20 przeszły testy offline, ale wymagają

@@ -9,7 +9,9 @@ $all=@(Resolve-EvoApps @('All'))
 if($all.Count -ne 13){throw 'All must cover the thirteen native Evo apps.'}
 $root=Split-Path -Parent $PSScriptRoot
 $manifests=@(Get-ChildItem (Join-Path $root 'native/manifests') -Filter '*.manifest' | ForEach-Object {$_.BaseName})
-if(@(Compare-Object $all $manifests).Count){throw 'App selection differs from the available native menus.'}
+# These upstream menus need their own local build/install qualification first.
+$pending=@('DPFDeck','DeckAppearance','SportDeck','WiredCarPlay')
+if(@(Compare-Object @($all+$pending) $manifests).Count){throw 'Native menus differ from the supported and pending app inventories.'}
 $single=@(Resolve-EvoApps @('warmdeck'))
 if($single.Count -ne 1 -or $single[0] -cne 'WarmDeck'){throw 'Case-insensitive input did not produce a canonical target path.'}
 $selection=@(Resolve-EvoApps @('WarmDeck,HybridDeck','WarmDeck'))

@@ -56,19 +56,23 @@ class XDrive(unittest.TestCase):
             return result.stdout
 
     def test_status_is_read_only(self):
-        self.assertIn('reports AWD',self.exchange(['--status','0'],[ID,CAP,AWD]))
+        self.assertIn('reports AWD',self.exchange(['--status','0'],[ID,AWD]))
+
+    def test_g11_status_identifies_transfer_case_without_control_probe(self):
+        self.assertIn('Read-only profile. Transfer case reports AWD',self.exchange(
+            ['--status','0'],[('29','22F150','62F1500F2100'),
+                            ('19','22F150','62F1500F2180'),AWD]))
 
     def test_unsupported_dsc_sends_no_control(self):
-        self.assertIn('DSC 123456 is outside the supported control list',self.exchange(['--drive-mode','0'],[('29','22F150','62F150123456')]))
+        self.assertIn('Mode changes are unavailable for this DSC',self.exchange(['--drive-mode','0'],[('29','22F150','62F150123456')]))
 
     def test_identification_failure_is_distinguished_without_writes(self):
         for response,message in ((None,'No DSC reply at 0x29'),
                                  ('7F2231','DSC identification refused (NRC 31)'),
                                  ('62F1500000','unrecognized identification format'),
-                                 ('62F1500F2100','DSC 0F2100 is outside the supported control list')):
+                                 ('62F150123456','Unsupported DSC 123456')):
             script=[('29','22F150',response)]
-            if response=='62F1500F2100':
-                message='Unsupported DSC 0F2100'
+            if response=='62F150123456':
                 script += [('19','22F150','7F2231'),('39','22F150','7F2231')]
             self.assertIn(message,self.exchange(['--status','0'],script))
 

@@ -10,6 +10,10 @@ import unittest
 WORKER=Path(__file__).resolve().parents[1]/'build/test-boost-configurable'
 
 class ConfigurableMost(unittest.TestCase):
+    def test_highest_signal_bit_is_accepted_without_inventing_a_mapping(self):
+        frames,log=self.collect(1<<31)
+        self.assertFalse(any(mask for mask,values in frames))
+
     def test_occupied_activity_marker_keeps_valid_gauges(self):
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as owner:
             owner.bind(('127.0.0.1',42871))
@@ -50,9 +54,9 @@ class ConfigurableMost(unittest.TestCase):
                 while time.monotonic()<deadline:
                     try:
                         data=udp.recv(1024).decode().split()
-                        self.assertEqual(data[0],'NBG7')
-                        self.assertEqual(len(data),5+31*2)
-                        frames.append((int(data[3]),[float(data[5+2*i]) for i in range(31)]))
+                        self.assertEqual(data[0],'NBG8')
+                        self.assertEqual(len(data),5+32*2)
+                        frames.append((int(data[3]),[float(data[5+2*i]) for i in range(32)]))
                     except socket.timeout:
                         if process.poll() is not None: break
                 out,err=process.communicate(timeout=2)

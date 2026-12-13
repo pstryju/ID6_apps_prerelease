@@ -12,7 +12,8 @@ struct FreshRpm {
 };
 
 int main() {
-    assert(BD_OIL_TEMP!=BD_ETHANOL && BD_COUNT==31);
+    assert(BD_OIL_TEMP!=BD_ETHANOL && BD_COUNT==32);
+    assert(BD_IC_COOLANT==31 && BD_ALL_MASK(BD_COUNT)==0xffffffffu);
     assert(bd_cds_slot(BD_RPM)==0 && bd_cds_slot(BD_SPEED)==1);
     assert(bd_cds_slot(BD_COOLANT)==2 && bd_cds_slot(BD_OIL_TEMP)==3);
     assert(bd_cds_slot(BD_ACCELERATOR)==5 && bd_cds_slot(BD_AMBIENT)==8);
@@ -35,7 +36,7 @@ int main() {
     memset(&frame,0,sizeof frame);frame.valid=(1u<<BD_OIL_TEMP)|(1u<<BD_BATTERY);
     frame.value[BD_OIL_TEMP]=89;frame.value[BD_BATTERY]=14.2;
     int length=bd_encode(&frame,packet,sizeof packet);
-    assert(length>0 && !memcmp(packet,"NBG7",4));
+    assert(length>0 && !memcmp(packet,"NBG8",4));
     assert(bd_parse(packet,length,&parsed) && parsed.value[BD_OIL_TEMP]==89);
     const char legacy[]="NBG5 1 0 256 1000 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 89 0";
     assert(!bd_parse(legacy,sizeof legacy-1,&parsed));
@@ -44,5 +45,5 @@ int main() {
     assert(bd_is_fresh(&view,BD_RPM,0)&&view.value[BD_RPM]==900&&view.age_ms[BD_RPM]==100);
     assert(!bd_is_fresh(&view,BD_BOOST,0)); // CDS must not refresh old diagnostics.
     view=bd_cds_snapshot(frame,cds,11000,false);assert(!view.valid);
-    puts("Configurable BoostDeck: mixed Evo units, CDS routing and NBG7 isolation passed.");
+    puts("Configurable BoostDeck: mixed Evo units, CDS routing and NBG8 isolation passed.");
 }

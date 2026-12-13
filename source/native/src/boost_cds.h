@@ -50,7 +50,7 @@ inline bool bd_evo_reading(unsigned signal, double raw, unsigned temperature,
     value=bd_display_value(signal,raw,1);
     unit=bd_unit(signal,1);
     if (signal==BD_IAT || signal==BD_TRANS || signal==BD_COOLANT ||
-        signal==BD_OIL_TEMP || signal==BD_AMBIENT || signal==BD_CAT_TEMP) {
+        signal==BD_OIL_TEMP || signal==BD_AMBIENT || signal==BD_CAT_TEMP || signal==BD_IC_COOLANT) {
         if (temperature!=1 && temperature!=2) return false;
         value=temperature==2 ? raw*1.8+32 : raw;
         unit=temperature==2 ? "\260F" : "\260C";
