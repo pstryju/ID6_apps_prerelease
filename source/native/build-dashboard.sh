@@ -18,7 +18,7 @@ cxx() { qcc -V4.4.2,gcc_ntoarmv7le_gpp -lang-c++ -Wc,-std=gnu++98 -D_QNX_SOURCE 
 c -DPERF_LAB -DBD_STOCK_DME -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/gauge_core.c -o "$out/core.o"
 for item in BoostDeck:boost_deck ShiftDeck:shift_deck EngineCodes:engine_codes; do
     app=${item%:*}; src=${item#*:}
-    extra=""; if [ "$app" = BoostDeck ]; then extra="-DBD_BOOST_MOST -DBD_CONFIGURABLE"; fi
+    extra=""; if [ "$app" = BoostDeck ]; then extra="-DBD_CONFIGURABLE"; fi
     core="$out/core.o"
     if [ "$app" = BoostDeck ]; then
         c -DPERF_LAB -DBD_CONFIGURABLE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 -fPIC -c src/common/gauge_core.c -o "$out/configurable-core.o"
@@ -60,7 +60,7 @@ c -DNATIVE_FAST -DPERF_LAB -DSHIFT_DECK_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/
 c -DENGINE_CODES_ONLY -DPERF_LAB -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/engine_codes_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/engine-codes-qnx"
 c -O2 -static fileops.c -o "$out/gaugedeck-fileops"
 c -DDIAGNOSTIC_PROBE_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/evo_y_collector.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/diagnostic-probe-qnx"
-c -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/boost_most.c src/workers/boost_tone.c $most "$out/configurable-core.o" -lm -lsocket -o "$out/boostdeck-most-qnx"
+c -DBD_EVO_PROFILE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/boost_deck_worker.c src/workers/boost_tone.c src/common/diag_link.c $most "$out/configurable-core.o" -lm -lsocket -o "$out/boostdeck-collector-qnx"
 c -DPERF_LAB -DBD_STOCK_DME -DBD_HUD_SOURCE -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/boost_most.c $most "$out/core.o" -lm -lsocket -o "$out/hud-boost-most-qnx"
 c -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/most_probe.c $most "$out/core.o" -lm -lsocket -o "$out/most-probe-qnx"
 c -DXDRIVE_ONLY -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -O2 src/workers/xdrive_control_worker.c src/common/diag_link.c $most "$out/core.o" -lm -lsocket -o "$out/xdrive-control-qnx"

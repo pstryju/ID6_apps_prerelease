@@ -68,7 +68,7 @@ The dashboard candidate now uses BD_NATIVE_CDS and no diagnostic workers for Boo
 
 ## Subsequent MOST evidence and current BoostDeck
 
-A parked MOST probe returned N20 DME gauge replies and standard OBD rail 0123. See native/tests/fixtures/n20-most-readings.json and [BOOSTDECK-MOST.md](BOOSTDECK-MOST.md). Current BoostDeck uses its MOST-only read worker, with RPM and engine/oil temperatures from CDS. ShiftDeck remains CDS-only. EGS was not tested; its tile becomes RPM. These idle replies do not prove calibration across load or cable-free wake operation.
+A parked MOST probe returned N20 DME gauge replies and standard OBD rail 0123. See native/tests/fixtures/n20-most-readings.json and [BOOSTDECK-MOST.md](BOOSTDECK-MOST.md). Current BoostDeck uses the upstream collector with forced MOST and the local validated N20 calibration adapter, with RPM and engine/oil temperatures from CDS. ShiftDeck remains CDS-only. EGS was not tested; its tile becomes RPM. These idle replies do not prove calibration across load or cable-free wake operation.
 
 ## BoostDeck selectable OBD readings
 

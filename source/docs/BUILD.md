@@ -113,11 +113,11 @@ test. The failed passive observer remains quarantined.
 
 `tools/build-dashboard.ps1` builds against the local Evo Y frameworks. ShiftDeck
 remains CDS-only. BoostDeck now uses the upstream nine-tile configuration UI,
-with a dedicated MOST-only N20-profile worker and CDS channels. Both read units
+with the upstream collector forced to MOST, a local N20 calibration adapter and CDS channels. Both read units
 from Evo; manual unit actions are removed during staging.
 
-BoostDeck's plugin, core and worker are compiled with `BD_CONFIGURABLE` and use
-NBG7. Rebuild and deploy the plugin and worker together. The historical stock
+BoostDeck's plugin and core use `BD_CONFIGURABLE`. The upstream worker uses
+`BD_EVO_PROFILE` for the local calibration adapter; both exchange NBG8. Rebuild and deploy the plugin and worker together. The historical stock
 NBG5 (nine fields, slot 8 is oil temperature) is incompatible with upstream NBG5
 (eleven fields). It remains isolated behind `evo_y_*` for legacy tests and tools;
 HUD and other existing consumers retain their current data formats.

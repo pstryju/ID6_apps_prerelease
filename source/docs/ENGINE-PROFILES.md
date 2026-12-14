@@ -4,12 +4,16 @@ Gauge mapping is separate from transport and UI:
 
 - `native/src/profiles/n20.inc`: the owner's stock N20 MOST query list,
   payload widths, signedness, sentinels, scale/offset, plausibility bounds,
-  output slots, refresh periods and output conversion.
+  output slots and output conversion. Its refresh periods apply to legacy
+  probe/HUD builds; the dashboard uses the upstream polling schedule.
 - `profiles/reference.inc`: the original B58 candidate DID decoder table.
 - `profiles/obd.inc`: standard OBD decoder table for the reference/probe paths.
 - `signal_decode.h`: common bounded decoder, with no engine-specific formula.
-- `engine_profiles.h`: profile registry and selection; `boost_most.c` handles
-  transport, scheduling, ambient freshness and publication.
+- `engine_profiles.h`: profile registry and selection.
+- `boost_engine_profile.h`: adapts the validated table to the upstream collector.
+- `workers/boost_deck_worker.c` and `diag_link.c`: shared transport, scheduling,
+  ambient freshness and publication. `boost_most.c` remains only for legacy
+  probe/HUD builds; its separate dashboard path has been removed.
 
 These are source data tables. Editing mappings requires rebuilding the workers,
 but changing the selected existing profile does not. BoostDeck uses

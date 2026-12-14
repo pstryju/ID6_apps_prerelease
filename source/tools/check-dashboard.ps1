@@ -39,12 +39,8 @@ foreach($symbol in @('DSIInit','DSIClientInit','DSIClientRun','DSIClientStop','D
     'DSIOpen','DSIClose','DSIWrite','DSIRead','DSIWriteString2')) {
     if(-not @($dsiTable | Where-Object {$_ -match ('\s(?:GLOBAL|WEAK)\s+DEFAULT\s+(?!UND)\S+\s'+$symbol+'$')}).Count){$failures.Add("DSI: missing $symbol")}
 }
-$mostWorker=Join-Path $stage 'BoostDeck/boostdeck-most-qnx'
-if(Test-Path -LiteralPath $mostWorker){
-    foreach($line in (Read-Table $mostWorker)){
-        if($line -match '\sUND\s+connect$'){$failures.Add('BoostDeck MOST worker contains an unexpected TCP connect import')}
-    }
-}
+# The upstream collector contains both transports. The local launcher selects
+# --transport most; runtime transport isolation is covered by host tests.
 $libraries = foreach ($file in Get-ChildItem -LiteralPath $stage -Filter '*.so' -File -Recurse) {
     $imports = @(foreach ($line in (Read-Table $file.FullName)) {
         if ($line -match '\sUND\s+(\S*bmw\S*)') { $matches[1] }
@@ -96,7 +92,7 @@ foreach($app in @('BoostDeck','ShiftDeck')) {
     if($app -eq 'BoostDeck' -and $description.SelectNodes('//hmiState[@id="521" or @id="522" or @id="523"]').Count){$failures.Add('BoostDeck: upstream manual unit pages remain')}
     $workers=@(Get-ChildItem -LiteralPath (Join-Path $stage $app) -Filter '*-qnx' -File)
     if($app -eq 'ShiftDeck' -and $workers.Count){$failures.Add('ShiftDeck: obsolete worker remains')}
-    if($app -eq 'BoostDeck' -and ($workers.Count -ne 1 -or $workers[0].Name -ne 'boostdeck-most-qnx')){$failures.Add('BoostDeck: MOST worker missing or obsolete worker remains')}
+    if($app -eq 'BoostDeck' -and ($workers.Count -ne 1 -or $workers[0].Name -ne 'boostdeck-collector-qnx')){$failures.Add('BoostDeck: upstream collector missing or obsolete worker remains')}
 }
 [xml]$shiftLayout=[IO.File]::ReadAllText((Join-Path $stage 'ShiftDeck/ShiftDeck.xml'))
 if($shiftLayout.SelectSingleNode('//hmiState[@id="102"]') -or $shiftLayout.SelectSingleNode('//optionComponents/button[@action="48"]')){$failures.Add('ShiftDeck: manual speed page remains despite CDS units')}

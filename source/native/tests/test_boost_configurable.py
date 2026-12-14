@@ -1,4 +1,4 @@
-"""Exercise selected channels through the actual MOST-only worker and fake DME."""
+"""Exercise the upstream collector in forced-MOST mode with local calibration."""
 from pathlib import Path
 import os
 import socket
@@ -24,10 +24,10 @@ class ConfigurableMost(unittest.TestCase):
     def test_hud_refusing_to_yield_still_blocks_most_with_busy_activity_marker(self):
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as hud, socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as activity:
             hud.bind(('127.0.0.1',42874));activity.bind(('127.0.0.1',42871))
-            result=subprocess.run([str(WORKER),'--cycles','1','--trace'],
+            result=subprocess.run([str(WORKER),'--transport','most','--no-trans','--cycles','40','--trace'],
                 env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=6)
-            self.assertEqual(result.returncode,1)
-            self.assertIn('HUD still owns MOST',result.stderr.decode())
+            self.assertEqual(result.returncode,0)
+            self.assertNotIn('FAKE_MOST_CLOSE',result.stderr.decode())
             self.assertNotIn('MOST connected',result.stderr.decode())
 
     def test_occupied_most_lock_still_blocks_reads_with_busy_activity_marker(self):
@@ -35,19 +35,19 @@ class ConfigurableMost(unittest.TestCase):
             with self.subTest(busy_activity=busy_activity), socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as most, socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as activity:
                 most.bind(('127.0.0.1',42875))
                 if busy_activity: activity.bind(('127.0.0.1',42871))
-                result=subprocess.run([str(WORKER),'--cycles','1','--trace'],
+                result=subprocess.run([str(WORKER),'--transport','most','--no-trans','--cycles','40','--trace'],
                     env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=5)
-                self.assertEqual(result.returncode,1)
-                self.assertIn('port 42875 unavailable',result.stderr.decode())
-                self.assertIn('no diagnostic connection opened',result.stderr.decode())
+                self.assertEqual(result.returncode,0)
+                self.assertNotIn('FAKE_MOST_CLOSE',result.stderr.decode())
                 self.assertNotIn('MOST connected',result.stderr.decode())
 
-    def collect(self, mask, diesel=False, mode='up'):
+    def collect(self, mask, diesel=False, mode='up', extra=()):
         frames=[]
         with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as udp:
             udp.bind(('127.0.0.1',0));udp.settimeout(.1)
-            args=[str(WORKER),'--signals',str(mask),'--udp-port',str(udp.getsockname()[1]),'--cycles','1','--trace']
+            args=[str(WORKER),'--transport','most','--no-trans','--signals',str(mask),'--udp-port',str(udp.getsockname()[1]),'--cycles','40','--trace']
             if diesel: args.append('--diesel')
+            args.extend(extra)
             with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,
                                   env=dict(os.environ,BOOST_MOST_FAKE=mode)) as process:
                 deadline=time.monotonic()+10
@@ -62,8 +62,41 @@ class ConfigurableMost(unittest.TestCase):
                 out,err=process.communicate(timeout=2)
                 self.assertEqual(process.returncode,0,err.decode())
         self.assertTrue(frames)
-        self.assertEqual(frames[-1][0],0)
         return frames,err.decode()
+
+    def test_forced_most_ignores_a_reachable_hsfz_endpoint(self):
+        with socket.socket() as server:
+            server.bind(('127.0.0.1',0));server.listen();server.settimeout(.1)
+            frames,log=self.collect(1<<10,extra=('--host','127.0.0.1','--port',str(server.getsockname()[1])))
+            self.assertIn('transport: MOST',log)
+            self.assertTrue(any(mask&(1<<10) for mask,values in frames))
+            with self.assertRaises(socket.timeout): server.accept()
+
+    def test_captured_n20_conversions_survive_the_transport_change(self):
+        frames,log=self.collect(111)
+        best=max(frames,key=lambda item:item[0].bit_count())
+        self.assertEqual(best[0],111)
+        for slot,value in ((0,(98.6015625-98.53515625)*.145037738),
+                           (1,4119*16/65535*14.7),(2,-2),(3,33),(5,102.6),(6,2.517)):
+            self.assertAlmostEqual(best[1][slot],value,places=5)
+        for request in ('010C','010D','0105','015C','22DA12','2256D7'):
+            self.assertIn(request+'=0 ',log)
+
+    def test_unvalidated_profile_fails_before_diagnostics(self):
+        for profile in ('b48','n13','invalid'):
+            result=subprocess.run([str(WORKER),'--transport','most','--profile',profile,'--cycles','1'],
+                env=dict(os.environ,BOOST_MOST_FAKE='up'),capture_output=True,timeout=3)
+            self.assertNotEqual(result.returncode,0)
+            self.assertNotIn('FAKE_MOST_CLOSE',result.stderr.decode())
+
+    def test_auto_profile_keeps_identification_guard(self):
+        frames,log=self.collect(111,mode='auto-n20',extra=('--profile','auto'))
+        self.assertTrue(any(mask&1 for mask,values in frames))
+        for mode in ('up','auto-conflict','auto-b48'):
+            result=subprocess.run([str(WORKER),'--transport','most','--profile','auto','--cycles','1'],
+                env=dict(os.environ,BOOST_MOST_FAKE=mode),capture_output=True,timeout=4)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn('224205=0 ',result.stderr.decode())
 
     def test_only_selected_rail_and_voltage_are_queried(self):
         frames,log=self.collect((1<<5)|(1<<10))
@@ -78,6 +111,11 @@ class ConfigurableMost(unittest.TestCase):
     def test_refused_selected_channel_is_blank(self):
         frames,log=self.collect(1<<10,mode='reject-voltage')
         self.assertFalse(any(mask for mask,values in frames))
+
+    def test_profile_sentinels_are_not_reinterpreted_by_upstream_scaling(self):
+        frames,log=self.collect((1<<2)|(1<<3)|(1<<6),mode='sentinels')
+        self.assertFalse(any(mask for mask,values in frames))
+        self.assertIn('payload=FF unavailable',log)
 
     def test_existing_hud_is_asked_to_yield_before_most_opens(self):
         hud=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);hud.bind(('127.0.0.1',42874));hud.settimeout(3)

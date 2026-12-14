@@ -22,6 +22,8 @@ Reject {Resolve-EvoApps @()}
 if(@(Resolve-EvoApps @('scp'))[0] -cne 'Scp'){throw 'System SCP selection failed.'}
 Reject {Resolve-EvoApps @('Scp','BoostDeck')}
 if(@(Get-EvoAppFiles 'MhdMaps') -notcontains 'exhaust-flap-worker-qnx'){throw 'MHD requires its independent exhaust worker.'}
+if(@(Get-EvoAppFiles 'BoostDeck') -notcontains 'boostdeck-collector-qnx' -or
+   @(Get-EvoAppFiles 'BoostDeck') -contains 'boostdeck-most-qnx'){throw 'BoostDeck must ship only the shared upstream collector.'}
 if(@(Get-EvoAppFiles 'Bootmod3Suite') -notcontains 'LICENSE.txt'){throw 'Bootmod3 license missing.'}
 if(@(Get-EvoAppFiles 'HudTest' 'UpstreamCds') -notcontains 'hud-shape-qnx'){throw 'HUD variant worker mismatch.'}
 if((Get-Command "$PSScriptRoot/install-dashboard.ps1").Parameters.ContainsKey('AppSet')){throw 'Obsolete app groups remain.'}

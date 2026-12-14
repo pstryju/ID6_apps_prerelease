@@ -86,7 +86,7 @@ foreach ($app in $script:EvoApps.Keys) {
 $retiredHudBoost=Join-Path $stage 'HudTest/hud-boost-most-qnx'
 if(Test-Path -LiteralPath $retiredHudBoost -PathType Leaf){Remove-Item -LiteralPath $retiredHudBoost}
 # Remove only the two obsolete generated workers from the staged CDS apps.
-foreach ($relative in @('BoostDeck/boostdeck-collector-qnx','ShiftDeck/shift-deck-qnx')) {
+foreach ($relative in @('BoostDeck/boostdeck-most-qnx','ShiftDeck/shift-deck-qnx')) {
     $oldWorker=Join-Path $stage $relative
     if(Test-Path -LiteralPath $oldWorker){Remove-Item -LiteralPath $oldWorker}
 }

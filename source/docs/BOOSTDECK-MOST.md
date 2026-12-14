@@ -69,7 +69,7 @@ EGS fallback. Pressure is explicitly in bar; no guessed airPressure enum
 mapping or C/F-based pressure-unit inference is used. Manual units remain
 removed; temperature follows vehicle.units.temperature independently.
 
-The dedicated boostdeck-most-qnx worker has a fixed read-only request list.
+The local build now uses upstream boostdeck-collector-qnx with --transport most and --no-trans. The separate boostdeck-most-qnx dashboard worker is retired. The validated N20 table is supplied by boost_engine_profile.h; transport, arbitration and polling use the shared upstream code. Slow PIDs retain the upstream initial delay. The historical capture below remains the calibration evidence.
 It never connects to HSFZ, never sends the rejected rail DID, and accepts no
 arbitrary service, target or request argument. The DSI tunnel itself uses
 routine 31 01 0F0B as its transport envelope. It sends no inner DME write,

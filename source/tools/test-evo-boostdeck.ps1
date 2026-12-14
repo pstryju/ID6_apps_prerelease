@@ -8,11 +8,12 @@ if(-not $InventoryOnly -and -not $Parked -and (Read-Host 'Auto stoi, silnik prac
 }
 # Exercise the installed worker, including its installed engine profile and
 # library dependencies. No upload, installation, restart, or ECU write.
-# One read cycle; the worker has its own 30 s operation / 15 s teardown alarms.
+# One bounded scan. Upstream schedules some slow PIDs after this first cycle;
+# this check requires a decoded diagnostic sample, not every selected channel.
 $commands=@(
     "echo BOOSTDECK_CHECK_START",
     "uname -a",
-    "ls -l /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx",
+    "ls -l /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-collector-qnx",
     "echo ENGINE_PROFILE",
     "cat /var/opt/hmi/data/ID5/Plugins/BoostDeck/engine-profile.txt",
     "echo PROCESS_SNAPSHOT",
@@ -25,7 +26,7 @@ $commands=@(
 if($TargetProcessId){$commands+=@('echo PROCESS_DETAILS',"pidin -p $TargetProcessId threads","pidin -p $TargetProcessId fds")}
 if(-not $InventoryOnly){$commands+=@(
     "echo WORKER_TRACE",
-    "LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx --cycles 1 --signals 1135 --trace 2>&1",
+    "LD_LIBRARY_PATH=/lib:/usr/lib:/boot/lib:/opt/sys/lib /var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-collector-qnx --transport most --no-trans --cycles 1 --signals 1135 --trace 2>&1",
     'rc=$?',
     'echo BOOSTDECK_WORKER_EXIT=$rc',
     'echo BOOSTDECK_CHECK_COMPLETE'
@@ -54,4 +55,7 @@ foreach($line in ($result -split "`n")){
 Write-Host "BoostDeck diagnostic log: $file"
 if($result -notmatch 'BOOSTDECK_CHECK_COMPLETE' -or (-not $InventoryOnly -and $result -notmatch 'BOOSTDECK_WORKER_EXIT=0\s')){
     throw "Installed BoostDeck worker failed. Inspect $file"
+}
+if(-not $InventoryOnly -and ($result -notmatch 'transport: MOST' -or $result -notmatch 'RAW .* decoded=')){
+    throw "Collector finished without a decoded MOST reading. Inspect $file"
 }

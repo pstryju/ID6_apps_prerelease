@@ -1,6 +1,6 @@
 # Shared native Evo app inventory for building, installing and restoring.
 $script:EvoApps = [ordered]@{
-    BoostDeck     = @{ package='dashboard.zip'; images=$true; workers=@('boostdeck-most-qnx'); gateway=$false }
+    BoostDeck     = @{ package='dashboard.zip'; images=$true; workers=@('boostdeck-collector-qnx'); gateway=$false }
     ShiftDeck     = @{ package='dashboard.zip'; images=$true; workers=@(); gateway=$false }
     EngineCodes   = @{ package='dashboard.zip'; images=$true; workers=@('engine-codes-qnx'); gateway=$true }
     HudTest       = @{ package='hud-gauges.zip'; images=$false; workers=@('hud-display-qnx'); gateway=$false }

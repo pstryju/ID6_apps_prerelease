@@ -29,6 +29,9 @@ static unsigned number(const char *s, unsigned lo, unsigned hi) {
 #include "f150_table.h"
 #include "dme_signal_table.h"
 #include "egs_signal_table.h"
+#ifdef BD_EVO_PROFILE
+#include "boost_engine_profile.h"
+#endif
 
 #ifdef __QNX__
 int boost_alert_tone(void);
@@ -44,6 +47,12 @@ static int decode_reply(unsigned ecu, unsigned did, const unsigned char *reply, 
                            scale->mul, scale->div, scale->add, scale->lo, scale->hi, value)
         : bd_decode_did(did,reply+3,(size_t)n-3,value);
     int i;
+#ifdef BD_EVO_PROFILE
+    if (ecu==0x12) {
+        const int exact=evo_profile_decode(did,reply+3,(size_t)n-3,value);
+        if (exact>=0) decoded=exact;
+    }
+#endif
     if (trace_reads) {
         fprintf(stderr,"RAW mono_ms=%llu ecu=%02X did=%04X payload=",
                 (unsigned long long)bd_mono_ms(),ecu,did);
@@ -211,6 +220,9 @@ int main(int argc, char **argv) {
     if (argc==2 && !strcmp(argv[1],"--alert-tone")) return boost_alert_tone();
 #endif
     const char *host = 0;
+#ifdef BD_EVO_PROFILE
+    const char *profile_name=0;
+#endif
     unsigned port = 6801, udp_port = BD_UDP_PORT, cycles = 0, count = 0, i;
     int demo = 0, sock, active = -1, no_trans = 0, session = 0, scanned = 0, transport = DIAG_AUTO, most_lost = 0;
     int dct=dct_temperature_enabled();
@@ -248,6 +260,9 @@ int main(int argc, char **argv) {
     uint64_t obd_failed_until[sizeof obd_pids/sizeof obd_pids[0]] = {0};
     for (i = 1; i < (unsigned)argc; ++i) {
         if (!strcmp(argv[i], "--demo")) demo = 1;
+#ifdef BD_EVO_PROFILE
+        else if (!strcmp(argv[i], "--profile") && i+1<(unsigned)argc) profile_name=argv[++i];
+#endif
         else if (!strcmp(argv[i], "--ethanol")) ethanol = 1;
         else if (!strcmp(argv[i], "--extended")) selected |= (1u << BD_OIL_TEMP) | (1u << BD_BATTERY);
         else if (!strcmp(argv[i], "--diesel")) diesel=1;
@@ -269,6 +284,11 @@ int main(int argc, char **argv) {
     if (host && demo) { fprintf(stderr, "Choose --host or --demo, never both.\n"); return 2; }
     if (!host && !demo && transport == DIAG_HSFZ) { fprintf(stderr, "--transport hsfz needs --host.\n"); return 2; }
     if (transport == DIAG_MOST) host = 0;
+#ifdef BD_EVO_PROFILE
+    if (!demo && !evo_profile_init(argv[0],profile_name)) {
+        fputs("Invalid or unvalidated engine profile\n",stderr); return 2;
+    }
+#endif
     const unsigned dme_dids = ((1u<<8)-1u) & ~(1u<<BD_TRANS);
     const int identify_engine = !diesel && (selected & (dme_dids | (1u<<BD_IC_COOLANT)));
     memset(&cfg, 0, sizeof cfg);
@@ -323,7 +343,18 @@ int main(int argc, char **argv) {
             int up, stopped = 0; /* the DID scan ended early on a failed read */
             diag_link_tick(&link);
             up = diag_link_up(&link);
+#ifdef BD_EVO_PROFILE
+            (void)identify_engine; (void)identify_dme;
+            if (up && full_scan) {
+                if (!evo_profile_apply(&link,scale,diesel)) {
+                    fputs("Engine profile identification unavailable or unvalidated\n",stderr);
+                    most_lost=1; break;
+                }
+                no_default_dids=!diesel;
+            }
+#else
             if (up && full_scan && identify_engine) no_default_dids = identify_dme(&link, scale);
+#endif
             for (i=0; up && i < sizeof dids / sizeof dids[0] && diag_running; ++i) {
                 double v = 0;
                 int rc;

@@ -196,8 +196,8 @@ build/configurable-core.o: $(CORE) $(HEADERS) | build
 build/test-boost-config: tests/test_boost_config.cpp src/boost_cds.h build/configurable-core.o $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc $(filter %.cpp %.o,$^) -lm -o $@
 
-build/test-boost-configurable: src/boost_most.c src/boost_obd.h src/engine_profiles.h $(HEADERS) $(CORE) tests/boost_most_env.c $(MOST_FAKE) $(MOST) $(MOST_HEADERS) | build
-	$(CC) $(CFLAGS) -DMOST_HOST -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc -Itests $(filter %.c,$^) -pthread -lm -o $@
+build/test-boost-configurable: src/workers/boost_deck_worker.c src/boost_engine_profile.h src/engine_profiles.h $(HEADERS) $(CORE_LINK) tests/boost_most_env.c $(MOST_FAKE) $(MOST) $(MOST_HEADERS) | build
+	$(CC) $(CFLAGS) -DMOST_HOST -DBD_EVO_PROFILE -Isrc -Itests $(filter %.c,$^) -pthread -lm -o $@
 
 build/test-hud-cds-reader: tests/test_hud_cds_reader.cpp src/workers/cds_reader.cpp src/ipc/hud_sample.h src/hud_feed.h build/configurable-core.o | build
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -Isrc -Ihud $(filter %.cpp %.o,$^) -lm -o $@

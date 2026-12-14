@@ -1,5 +1,11 @@
 # Komendy projektu
 
+**BoostDeck:** lokalny build używa teraz wspólnego `boostdeck-collector-qnx`
+z upstreamu z `--transport most --no-trans`. Zachowane są kalibracja N20,
+`-EngineProfile`, odczyty CDS i jednostki Evo. Wgrywaj aplikację i worker
+razem przez instalator; usuwa on starą wersję workera przy zastąpieniu folderu.
+Zmiana jest zweryfikowana offline; wymaga osobnego sprawdzenia w aucie.
+
 **Nowe menu z main (merge z 14 grudnia):** DeckAppearance, SportDeck,
 DPFDeck i WiredCarPlay są dostępne w źródłach upstreamu, ale nie są jeszcze
 podłączone i zweryfikowane w naszym lokalnym buildzie/instalatorze PowerShell.

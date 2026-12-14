@@ -40,11 +40,7 @@ const unsigned kPollKey = 0x4244504cu; // BDPL, private to this app
 const unsigned kActivePollIntervalMs = 25u;
 const unsigned kIdlePollIntervalMs = 250u;
 const unsigned kStaleCheckMs = 250u;
-#ifdef BD_CONFIGURABLE
-const char kCollector[] = "/var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-most-qnx";
-#else
 const char kCollector[] = "/var/opt/hmi/data/ID5/Plugins/BoostDeck/boostdeck-collector-qnx";
-#endif
 const char kPreferences[] = "/var/opt/hmi/data/ID5/BoostDeck.prefs";
 const unsigned kBarCount = 9;
 const unsigned kVerticalSlot = 8;
@@ -381,7 +377,7 @@ void BoostDeck::startVisibleCollector() {
     if(!mask) return;
     char selected[16];snprintf(selected,sizeof selected,"%u",mask);
     visible_since_=bd_mono_ms();
-    const char *args[]={kCollector,"--session","--signals",selected,diesel_?"--diesel":0,0};
+    const char *args[]={kCollector,"--transport","most","--no-trans","--session","--signals",selected,diesel_?"--diesel":0,0};
     collector_=launch(args,-1);
 #else
     char selected[16];
