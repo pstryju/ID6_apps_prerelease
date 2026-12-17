@@ -1,5 +1,9 @@
 # iDriveDeck
 
+Windows GUI for this fork: run [Evo-Installer.cmd](Evo-Installer.cmd) to compare
+repository packages with HU apps, plan installs/updates/removals and update
+installed apps together. See [GUI documentation](source/tools/evo-installer/README.md).
+
 **Komendy dla naszego portu Evo Y:** [KOMENDY.md](KOMENDY.md) — instalacja, przywracanie poprzedniej wersji, build, testy i diagnostyka. Ta ściąga opisuje bieżące skrypty forka; poniższy opis zawiera również funkcje pakietów upstream.
 
 For manual testing on the local NBTevo_Y24073J port, use [Install-Evo.cmd](Install-Evo.cmd) and [Uninstall-Evo.cmd](Uninstall-Evo.cmd). See the [manual testing guide (Polish)](TESTY-W-AUCIE.md). These scripts do not restart iDrive automatically.

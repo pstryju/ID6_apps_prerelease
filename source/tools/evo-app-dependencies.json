@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "apps": {
+    "WiredCarPlay": {
+      "requires": [],
+      "external": ["Pakiet usług Wired CarPlay z instalatora upstreamu"]
+    }
+  }
+}

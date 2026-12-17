@@ -7,6 +7,10 @@ $script:Lock = '/var/opt/hmi/data/ID5/CodexAppTests.lock'
 $script:EvoSshNumber = 0
 
 function Write-EvoStatus([string]$Message) {
+    if($env:EVO_GUI_PROGRESS -eq '1'){
+        [Console]::Error.WriteLine(('[{0}] {1}' -f [DateTime]::Now.ToString('HH:mm:ss'),$Message))
+        return
+    }
     Write-Host ('[{0}] {1}' -f [DateTime]::Now.ToString('HH:mm:ss'), $Message)
 }
 

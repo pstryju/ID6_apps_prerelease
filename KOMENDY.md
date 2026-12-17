@@ -1,15 +1,31 @@
 # Komendy projektu
 
+## Instalator graficzny Windows (.NET)
+
+Uruchom **`Evo-Installer.cmd`**. Okno pokazuje aplikacje wykryte w repo,
+kompletność buildu i wersję lub identyfikator paczki. Kliknij **Połącz / odśwież HU**,
+aby odczytać zainstalowane menu. Zaznacz aplikacje, potwierdź postój i wybierz
+instalację/aktualizację, usunięcie albo aktualizację wszystkich zainstalowanych.
+Każda operacja pokazuje plan, uwzględnia zależności i zachowuje kopie na HU.
+Hasło wpisane w oknie nie jest zapisywane. Puste pole używa lokalnej konfiguracji.
+
+Starsze instalacje bez metadanych mają wersję nieznaną. Kolejne wdrożenia zapisują
+identyfikator paczki na HU. Wybierz wariant HUD jawnie; bez wyboru HudTest jest
+pomijany z komunikatem przy aktualizacji zbiorczej.
+
+Szczegóły: [GUI — wymagania, zależności i testy](source/tools/evo-installer/README.md).
+
 **BoostDeck:** lokalny build używa teraz wspólnego `boostdeck-collector-qnx`
 z upstreamu z `--transport most --no-trans`. Zachowane są kalibracja N20,
 `-EngineProfile`, odczyty CDS i jednostki Evo. Wgrywaj aplikację i worker
 razem przez instalator; usuwa on starą wersję workera przy zastąpieniu folderu.
 Zmiana jest zweryfikowana offline; wymaga osobnego sprawdzenia w aucie.
 
-**Nowe menu z main (merge z 14 grudnia):** DeckAppearance, SportDeck,
-DPFDeck i WiredCarPlay są dostępne w źródłach upstreamu, ale nie są jeszcze
-podłączone i zweryfikowane w naszym lokalnym buildzie/instalatorze PowerShell.
-`-Apps All` obejmuje dotychczasowe 13 aplikacji wymienionych poniżej.
+**Nowe menu z main:** DeckAppearance (iDrive Appearance), SportDeck i DPFDeck
+są podłączone do lokalnego buildu i instalatora. Przeszły build QNX i kontrolę
+zasobów/symboli; wymagają testu w aucie. `-Apps All` obejmuje 16 samodzielnych
+aplikacji. WiredCarPlay wymaga osobnego pakietu usług upstreamu i jest w GUI
+oznaczone jako niegotowe do samodzielnej instalacji.
 
 **Stan testów w aucie:** ostatnia potwierdzona działająca wersja BoostDeck to
 `1eaeb8e` z 20 listopada. Poprawka startu przy zajętym porcie HUD `42871`
@@ -31,7 +47,8 @@ cd C:\Users\pawel\Developer\ID6_apps
 | Sprawdzenie SSH | `.\Test-Evo-SSH.cmd` |
 | Instalacja BoostDeck (domyślnie) | `.\Install-Evo.cmd` |
 | Instalacja BoostDeck i ShiftDeck | `.\Install-Evo.cmd -Apps BoostDeck,ShiftDeck` |
-| Instalacja wszystkich 13 aplikacji | `.\Install-Evo.cmd -Apps All` |
+| Instalacja wszystkich 16 aplikacji | `.\Install-Evo.cmd -Apps All` |
+| Instalacja iDrive Appearance (kolory i efekty) | `.\Install-Evo.cmd -Apps DeckAppearance` |
 | Trwała instalacja SCP w systemie HU | `.\Install-Evo.cmd -Apps Scp` |
 | Instalacja Engine Fault Codes | `.\Install-Evo.cmd -Apps EngineCodes` |
 | HUD z łukiem z main, RPM z CDS | `.\Install-Evo.cmd -Apps HudTest -HudVariant UpstreamCds` |
@@ -102,7 +119,7 @@ wcześniej z aplikacji do samochodu.
 ```
 
 To osobny składnik systemowy, instalowany oddzielnie od aplikacji. `All` nadal
-oznacza 13 aplikacji HMI i nie instaluje SCP. Lokalna binarka musi znajdować się
+oznacza 16 aplikacji HMI i nie instaluje SCP. Lokalna binarka musi znajdować się
 w pliku `scp` w głównym katalogu repo; plik jest pomijany przez Git.
 
 Instalator przesyła ją bez SCP, przez SSH. Gdy polecenie `scp` już istnieje,

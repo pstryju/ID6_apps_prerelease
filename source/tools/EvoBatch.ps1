@@ -1,5 +1,5 @@
 # Batch deployment helpers. Dot-source after EvoDeploy.ps1.
-function Get-EvoInventory([string[]]$Apps) {
+function Get-EvoInventory([string[]]$Apps,[switch]$IncludeMetadata) {
     $commands=@('set -e', "echo EVO_FIRMWARE=`$(cat /opt/sys/etc/nbt_version.txt)",
         "if test -L '$script:Plugins'; then echo 'Plugin directory is a symbolic link.' >&2; exit 1; fi",
         "if test -e '$script:Plugins'; then if test ! -d '$script:Plugins'; then echo 'Plugin path is not a directory.' >&2; exit 1; fi; fi",
@@ -12,10 +12,15 @@ function Get-EvoInventory([string[]]$Apps) {
         $commands += "test ! -L '$script:Plugins/$app'"
         $commands += "if test -e '$script:Plugins/$app'; then test -d '$script:Plugins/$app'; echo EVO_ORIGINAL=$app; else echo EVO_NEW=$app; fi"
     }
+    if($IncludeMetadata){
+        $commands+="for app in '$script:Plugins'/*; do if test -d `"`$app`" && test ! -L `"`$app`"; then if test -f `"`$app/.evo-app.json`" && test ! -L `"`$app/.evo-app.json`"; then echo `"EVO_METADATA_BEGIN `$app`"; cat `"`$app/.evo-app.json`"; echo; echo EVO_METADATA_END; fi; fi; done"
+    }
     $text=Invoke-EvoScript ($commands -join "`n") -Activity 'Jeden odczyt: firmware, ekran i zainstalowane aplikacje'
     if ($text -notmatch '(?m)^EVO_FIRMWARE=NBTevo_Y24073J\s*$') { throw 'Unexpected target firmware.' }
     $manifests=@(foreach ($match in [regex]::Matches($text,'(?ms)^EVO_MANIFEST_BEGIN ([^\r\n]+)\r?\n(.*?)^EVO_MANIFEST_END\r?$')) {
-        @{path=$match.Groups[1].Value; xml=[xml]$match.Groups[2].Value.Trim()}
+        $raw=$match.Groups[2].Value
+        if($raw.EndsWith("`n")){$raw=$raw.Substring(0,$raw.Length-1)}
+        @{path=$match.Groups[1].Value; xml=[xml]$raw; sha256=(Get-BytesHash ([Text.Encoding]::UTF8.GetBytes($raw)))}
     })
     $originals=@{}
     foreach ($app in $Apps) {

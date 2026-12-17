@@ -30,6 +30,21 @@ for item in BoostDeck:boost_deck ShiftDeck:shift_deck EngineCodes:engine_codes; 
         -Wl,--allow-shlib-undefined "-Wl,-soname,lib$app.so" -o "$out/lib$app.so"
 done
 most="src/common/most/dsi_bind.c src/common/most/dsi_client.c src/common/most/most_link.c src/common/most/most_proto.c"
+# New upstream menus use the upstream core and their published resource layouts.
+c -Isrc -Isrc/common -O2 -fPIC -c src/common/gauge_core.c -o "$out/upstream-core.o"
+c -Isrc -Isrc/common -O2 -fPIC -c src/common/dpf_core.c -o "$out/dpf-core.o"
+for item in SportDeck:sport_deck DPFDeck:dpf_deck DeckAppearance:deck_appearance; do
+    app=${item%:*}; src=${item#*:}; extra=""
+    if [ "$app" = DPFDeck ]; then extra="$out/dpf-core.o"; fi
+    cxx -DID6_NATIVE_APP_ACCENT -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 \
+        -fno-strict-aliasing -fno-exceptions -fPIC -shared "src/plugins/$src.cpp" "$out/upstream-core.o" $extra \
+        "$frameworks/libAppFramework.A.so" "$frameworks/libCoreFramework.A.so" -lm -lsocket \
+        -Wl,--allow-shlib-undefined "-Wl,-soname,lib$app.so" -o "$out/lib$app.so"
+done
+c -Isrc -Isrc/common -Isrc/ipc -O2 src/workers/sport_deck_worker.c src/common/diag_link.c $most "$out/upstream-core.o" -lm -lsocket -o "$out/sportdeck-collector-qnx"
+c -Isrc -Isrc/common -Isrc/ipc -O2 src/workers/dpf_deck_worker.c src/common/dpf_core.c src/common/obd_capabilities.c src/common/dpf_regen_capabilities.c src/common/diag_link.c $most "$out/upstream-core.o" -lm -lsocket -o "$out/dpfdeck-collector-qnx"
+c -U_QNX_SOURCE -D_QNX_SOURCE= -O2 src/appearance/snow.c -lm -lsocket -o "$out/deck-snow-qnx"
+c -U_QNX_SOURCE -D_QNX_SOURCE= -O2 src/appearance/accent_tool.c -lz -lm -o "$out/deck-accent-qnx"
 # Standard upstream menus/workers use the validated Evo framework pair too.
 # Keep these separate from the custom CDS/MOST BoostDeck and CDS ShiftDeck.
 for item in WarmDeck:warm_deck HybridDeck:hybrid_deck MhdMaps:mhd_maps Bootmod3Suite:bootmod3_suite MgFlasher:mg_flasher; do

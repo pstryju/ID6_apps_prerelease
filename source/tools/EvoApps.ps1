@@ -15,6 +15,35 @@ $script:EvoApps = [ordered]@{
     MgFlasher     = @{ package='mgflasher.zip'; images=$true; workers=@('mgflasher-qnx'); gateway=$true }
 }
 
+# Discover newly packaged native menus. Existing entries above retain local
+# CDS/HUD worker overrides. External service bundles are not standalone menus.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$evoRepo=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$dependencyPath=Join-Path $PSScriptRoot 'evo-app-dependencies.json'
+$externalApps=@()
+if(Test-Path -LiteralPath $dependencyPath){
+    $deps=[IO.File]::ReadAllText($dependencyPath)|ConvertFrom-Json
+    $externalApps=@($deps.apps.PSObject.Properties | Where-Object {@($_.Value.external).Count} | ForEach-Object {$_.Name})
+}
+foreach($manifest in Get-ChildItem (Join-Path $evoRepo 'source/native/manifests') -Filter '*.manifest' | Sort-Object BaseName){
+    $app=$manifest.BaseName
+    if($script:EvoApps.Contains($app) -or $app -in $externalApps -or $app -notmatch '^[A-Za-z][A-Za-z0-9_]*$'){continue}
+    foreach($package in Get-ChildItem (Join-Path $evoRepo 'packages') -Filter '*.zip' | Sort-Object Name){
+        $zip=[IO.Compression.ZipFile]::OpenRead($package.FullName)
+        try{
+            if(-not $zip.GetEntry("$app/$app.manifest") -or -not $zip.GetEntry("$app/$app.xml") -or -not $zip.GetEntry("$app/lib$app.so")){continue}
+            $files=@($zip.Entries | Where-Object {$_.FullName.StartsWith("$app/") -and $_.Name -and $_.FullName -eq "$app/$($_.Name)"} | ForEach-Object {$_.Name})
+            if(@($files | Where-Object {$_ -notmatch '^[A-Za-z0-9_.-]+$' -or $_ -in @('.','..')}).Count){throw "Unsafe package: $app"}
+            $workers=@($files | Where-Object {$_ -like '*-qnx'})
+            $standard=@("$app.manifest","$app.xml","lib$app.so","${app}_ALL_Images.zip")+$workers
+            $extra=@($files | Where-Object {$_ -notin $standard})
+            if($app -eq 'DeckAppearance'){$extra+='LICENSE.txt'}
+            $script:EvoApps[$app]=@{package=$package.Name;images=("${app}_ALL_Images.zip" -in $files);workers=$workers;gateway=($workers.Count -gt 0 -and $app -ne 'DeckAppearance');extra=$extra}
+            break
+        }finally{$zip.Dispose()}
+    }
+}
+
 function Resolve-EvoApps([string[]]$Selection) {
     $names=@($Selection | ForEach-Object {$_ -split ','} | ForEach-Object {$_.Trim()} | Select-Object -Unique)
     if(-not $names.Count -or '' -in $names){throw 'Select an app with -Apps Name, or use -Apps All.'}
@@ -29,7 +58,7 @@ function Resolve-EvoApps([string[]]$Selection) {
     }
     if('All' -in $names){return @($script:EvoApps.Keys)}
     # Canonical names become filesystem paths on a case-sensitive target.
-    return @($script:EvoApps.Keys | Where-Object {$_ -in $names})
+    return @(foreach($selected in $names){$script:EvoApps.Keys | Where-Object {$_ -ieq $selected}})
 }
 
 function Get-EvoAppFiles([string]$Name,[string]$HudVariant='Legacy') {
@@ -39,6 +68,7 @@ function Get-EvoAppFiles([string]$Name,[string]$HudVariant='Legacy') {
     if($definition.images){$files+="${Name}_ALL_Images.zip"}
     if($Name -eq 'HudTest' -and $HudVariant -ne 'Legacy'){$files+='hud-shape-qnx'}
     else{$files+=@($definition.workers)}
+    if($definition.ContainsKey('extra')){$files+=@($definition.extra)}
     if($Name -in @('HudTest','XDriveControl','Bootmod3Suite')){$files+='LICENSE.txt'}
     if($Name -eq 'HudTest'){$files+='NOTICE.txt'}
     return $files

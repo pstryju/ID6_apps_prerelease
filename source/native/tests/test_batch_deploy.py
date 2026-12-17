@@ -76,9 +76,10 @@ class BatchDeployTest(unittest.TestCase):
         self.assertFalse((self.root/'Plugins/ShiftDeck').exists())
         self.assertFalse((self.root/'lock').exists())
 
-    def test_all_thirteen_apps_install_and_restore(self):
+    def test_all_standalone_apps_install_and_restore(self):
         names=(FIXTURES/'all-apps.txt').read_text().splitlines()
-        self.assertEqual(len(names),13)
+        self.assertGreaterEqual(len(names),16)
+        self.assertTrue({'DeckAppearance','SportDeck','DPFDeck'}.issubset(names))
         result=self.execute('install-all')
         self.assertEqual(result.returncode,0,result.stderr)
         for name in names:

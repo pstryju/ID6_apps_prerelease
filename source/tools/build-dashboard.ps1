@@ -93,6 +93,7 @@ foreach ($relative in @('BoostDeck/boostdeck-most-qnx','ShiftDeck/shift-deck-qnx
 $hudLicense=[IO.File]::ReadAllText((Join-Path $root 'source/LICENSE'))+"`n`n"+[IO.File]::ReadAllText((Join-Path $root 'source/third-party/hud-LICENSE.md'))
 [IO.File]::WriteAllText((Join-Path $stage 'HudTest/LICENSE.txt'),$hudLicense)
 Copy-Item -LiteralPath (Join-Path $root 'source/third-party/hud-NOTICE.txt') -Destination (Join-Path $stage 'HudTest/NOTICE.txt')
+Copy-Item -LiteralPath (Join-Path $root 'source/third-party/CalgonDD-Custom-ID6-Apps-LICENSE.txt') -Destination (Join-Path $stage 'DeckAppearance/LICENSE.txt')
 $xdriveLicense=[IO.File]::ReadAllText((Join-Path $root 'source/LICENSE'))+"`n`n"+[IO.File]::ReadAllText((Join-Path $root 'source/third-party/idrive7-apps-LICENSE'))
 [IO.File]::WriteAllText((Join-Path $stage 'XDriveControl/LICENSE.txt'),$xdriveLicense)
 [IO.File]::WriteAllText((Join-Path $stage 'Bootmod3Suite/LICENSE.txt'),$xdriveLicense)

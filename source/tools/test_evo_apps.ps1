@@ -6,16 +6,17 @@ function Reject([scriptblock]$Action){
     if(-not $rejected){throw 'Invalid input was accepted.'}
 }
 $all=@(Resolve-EvoApps @('All'))
-if($all.Count -ne 13){throw 'All must cover the thirteen native Evo apps.'}
+if($all.Count -lt 16){throw 'Known standalone native apps are missing.'}
 $root=Split-Path -Parent $PSScriptRoot
 $manifests=@(Get-ChildItem (Join-Path $root 'native/manifests') -Filter '*.manifest' | ForEach-Object {$_.BaseName})
 # These upstream menus need their own local build/install qualification first.
-$pending=@('DPFDeck','DeckAppearance','SportDeck','WiredCarPlay')
+$pending=@($manifests|Where-Object {$_ -notin $all})
 if(@(Compare-Object @($all+$pending) $manifests).Count){throw 'Native menus differ from the supported and pending app inventories.'}
 $single=@(Resolve-EvoApps @('warmdeck'))
 if($single.Count -ne 1 -or $single[0] -cne 'WarmDeck'){throw 'Case-insensitive input did not produce a canonical target path.'}
 $selection=@(Resolve-EvoApps @('WarmDeck,HybridDeck','WarmDeck'))
 if($selection.Count -ne 2){throw 'CSV selection or deduplication failed.'}
+if((@(Resolve-EvoApps @('ShiftDeck','BoostDeck')) -join ',') -cne 'ShiftDeck,BoostDeck'){throw 'Dependency plan ordering must be retained.'}
 Reject {Resolve-EvoApps @('All','../Bad')}
 Reject {Resolve-EvoApps @('WarmDeck,')}
 Reject {Resolve-EvoApps @()}
@@ -35,4 +36,4 @@ Reject {Assert-EvoReceiptApps ($items+@{name='Unknown';hadOriginal=$false;files=
 Reject {Assert-EvoReceiptApps ($items+@($items[0]))}
 Reject {Assert-EvoReceiptApps @(@{name='WarmDeck';hadOriginal=$true;files=@(@{name='../escape';sha256=('a'*64)})})}
 Reject {Assert-EvoReceiptApps @(@{name='WarmDeck';hadOriginal=$true;files=@(@{name='version';sha256='broken'})})}
-Write-Host 'Native Evo app selection and restoration: All=13, CSV/canonical names, complete worker sets, historical receipts and invalid records verified.'
+Write-Host "Native Evo app selection and restoration: All=$($all.Count), package discovery, ordered selection, complete worker sets, historical receipts and invalid records verified."

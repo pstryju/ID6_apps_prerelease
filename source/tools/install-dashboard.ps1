@@ -14,6 +14,7 @@ param(
 )
 . "$PSScriptRoot/EvoDeploy.ps1"
 . "$PSScriptRoot/EvoApps.ps1"
+. "$PSScriptRoot/EvoAppCatalog.ps1"
 $Apps=@(Resolve-EvoApps $Apps)
 if($Apps.Count -eq 1 -and $Apps[0] -eq 'Scp'){
     & "$PSScriptRoot/install-evo-scp.ps1" -Head $Head -Parked:$Parked -Legacy:$Legacy `
@@ -96,10 +97,18 @@ $runId=[DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')+'-'+[Guid]::NewGuid().ToS
 $run="$script:Runs/$runId"
 Write-EvoStatus "Deployment ID: $runId"
 $entries=@()
+$catalog=@(Get-EvoLocalCatalog)
 foreach ($item in $items) {
     foreach ($file in $item.files) {
         $entries+=@{name="stage/$($item.name)/$($file.name)"; bytes=[IO.File]::ReadAllBytes((Join-Path $sourceFolders[$item.name] $file.name))}
     }
+    $definition=@($catalog | Where-Object {$_.name -ceq $item.name})[0]
+    $metadata=@{schema=1;name=$item.name;version=$definition.version;
+        fingerprint=(Get-EvoPackageFingerprint $item.files @($definition.dependencies));dependencies=@($definition.dependencies);
+        installedUtc=[DateTime]::UtcNow.ToString('o')}
+    $bytes=[Text.Encoding]::UTF8.GetBytes(($metadata|ConvertTo-Json -Depth 8 -Compress))
+    $item.files+=@{name='.evo-app.json';sha256=(Get-BytesHash $bytes)}
+    $entries+=@{name="stage/$($item.name)/.evo-app.json";bytes=$bytes}
     if ($script:EvoApps[$item.name].gateway -or
         ($item.name -eq 'HudTest' -and $HudVariant -eq 'Upstream')) {
         $bytes=[Text.Encoding]::ASCII.GetBytes($Gateway+"`n")
