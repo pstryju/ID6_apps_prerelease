@@ -1,5 +1,12 @@
 # Komendy projektu
 
+**Język BoostDeck:** EN/PL są wybierane przez natywną bazę tekstów Evo zgodnie
+z językiem iDrive. Nazwy i skróty parametrów pozostają angielskie także w PL.
+Teksty źródłowe: `source/tools/boostdeck-i18n/en.json`, `pl.json` i dwie listy
+EN/PL w `parameters.json`. Build generuje `BoostDeck_ALL_Texts.zip`, modele
+TextID oraz nagłówek C++; wgrywaj cały BoostDeck razem przez instalator.
+Numeryczne odczyty i jednostki nie są tłumaczone ani zmieniane.
+
 **Automatyczne logi BoostDeck:** po zainstalowaniu bieżącego buildu samo otwarcie
 aplikacji uruchamia zapis collectora w `/mnt/share/ID6Apps-BoostDeck-logs/` na HDD.
 `collector.log` i trzy poprzednie pliki rotują przy około 256 KiB na plik

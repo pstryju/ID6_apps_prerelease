@@ -110,7 +110,7 @@ build/test-boost-preferences: tests/test_boost_preferences.cpp build/boost-test-
 # Plugin logic on the host, against a fake BMW framework (tests/fake_bmw.cpp). The display transcripts
 # in tests/golden/ come from the plugins before the polling and refresh changes: they must not change.
 PLUGIN_HOST = $(CXX) -std=gnu++98 -O1 -w -fno-access-control -Isdk $(INCLUDES) -Itests
-PLUGIN_FAKE = tests/fake_bmw.cpp tests/fake_bmw.h build/gauge_core.o build/launch_timer.o
+PLUGIN_FAKE = tests/fake_bmw.cpp tests/fake_bmw.h src/plugins/boost_texts.h build/gauge_core.o build/launch_timer.o
 
 build/gauge_core.o: src/common/gauge_core.c $(HEADERS) | build
 	$(CC) -O2 -std=c99 $(INCLUDES) -c $< -o $@
@@ -152,6 +152,7 @@ test-plugins: check-poll-coverage build/test-boost-deck build/test-shift-deck bu
 	./build/test-launch-deck display | diff - tests/golden/launch-deck-display.txt
 	./build/test-boost-deck polling
 	./build/test-boost-deck errors
+	./build/test-boost-deck i18n
 	./build/test-shift-deck polling
 	./build/test-launch-deck polling
 
@@ -205,6 +206,7 @@ build/test-hud-cds-reader: tests/test_hud_cds_reader.cpp src/workers/cds_reader.
 
 test: check-reap build/test-f150 build/test-core-locale build/beamer build/road-jet test-launch-records build/xdrive-control build/boost-deck build/shift-deck build/mhd-maps build/engine-codes build/test-core build/test-most build/test-diag-link build/bootmod3 build/exhaust-flap build/test-launch-timer build/test-launch-records build/test-boost-preferences build/test-warm-progress build/warmdeck-collector build/mgflasher build/hybriddeck-collector build/test-hud-trace build/test-hud-core build/diagnostic-probe build/stock-collector build/test-stock-core build/test-cds build/test-engine-profiles build/test-boost-most build/test-hud-boost build/configurable-core.o build/test-boost-config build/test-boost-configurable build/test-hud-cds-reader
 	$(PYTHON) -B ../tools/test_boostdeck_picker.py
+	$(PYTHON) -B ../tools/test_boostdeck_i18n.py
 	./build/test-hud-cds-reader
 	./build/test-boost-config
 	$(PYTHON) -B tests/test_boost_configurable.py

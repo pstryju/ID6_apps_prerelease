@@ -69,6 +69,19 @@ $libraries = foreach ($file in Get-ChildItem -LiteralPath $stage -Filter '*.so' 
     @{ name=$file.Name; bmw_import_count=@($imports).Count; missing_bmw_imports=$missing; needed=$needed }
 }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+$textArchive=[IO.Compression.ZipFile]::OpenRead((Join-Path $stage 'BoostDeck/BoostDeck_ALL_Texts.zip'))
+try{
+    [xml]$textLayout=[IO.File]::ReadAllText((Join-Path $stage 'BoostDeck/BoostDeck.xml'))
+    foreach($language in @('en-UK','en-US','pl')){
+        $entry=$textArchive.GetEntry("$language.txt")
+        if(-not $entry){$failures.Add("BoostDeck: missing $language texts");continue}
+        $reader=[IO.StreamReader]::new($entry.Open(),[Text.Encoding]::UTF8)
+        try{$body=$reader.ReadToEnd()}finally{$reader.Dispose()}
+        foreach($model in $textLayout.SelectNodes('//textIdModel')){
+            if($body -notmatch "(?m)^$($model.textId)="){$failures.Add("BoostDeck: missing $language text $($model.textId)")}
+        }
+    }
+}finally{$textArchive.Dispose()}
 $resources = foreach ($folder in Get-ChildItem -LiteralPath $stage -Directory) {
     [xml]$xml = [IO.File]::ReadAllText((Join-Path $folder.FullName ($folder.Name+'.xml')))
     $models = @($xml.SelectNodes('//imageIdModel'))

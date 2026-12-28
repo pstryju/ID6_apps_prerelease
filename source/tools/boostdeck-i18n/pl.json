@@ -1,0 +1,15 @@
+{
+  "settings":"Ustawienia BoostDeck", "choose":"Wybierz parametr", "configure":"Konfiguruj wskaźniki",
+  "profile":"Profil silnika", "gasoline":"Benzyna", "diesel":"Diesel (standardowe PID OBD)",
+  "profileGas":"Profil silnika: benzyna", "profileDiesel":"Profil silnika: diesel",
+  "gauge":"Wskaźnik {number}: {signal}", "cancel":"Anuluj", "ok":"OK", "error":"Błąd",
+  "Pressure":"Ciśnienie", "Speed":"Prędkość", "Temperature":"Temperatura", "Gauge style":"Wygląd wskaźników",
+  "Alert mode":"Sposób ostrzegania", "Coolant high":"Alarm temperatury cieczy", "Oil temp high":"Alarm temperatury oleju", "Oil pressure low":"Alarm ciśnienia oleju",
+  "Bars":"Paski", "Circular dials":"Zegary", "Screen + soft chime":"Ekran i sygnał dźwiękowy", "Screen only":"Tylko ekran", "Off":"Wyłączone",
+  "Coolant hot":"Wysoka temperatura cieczy",
+  "Could not save DCT setting. Try again.":"Nie udało się zapisać ustawienia DCT. Spróbuj ponownie.",
+  "Could not save settings. Previous settings were retained.":"Nie udało się zapisać ustawień. Zachowano poprzednie wartości.",
+  "Could not save gauge selection. Previous selection was retained.":"Nie udało się zapisać parametru wskaźnika. Zachowano poprzedni wybór.",
+  "Could not save engine profile. Previous profile was retained.":"Nie udało się zapisać profilu silnika. Zachowano poprzedni profil.",
+  "unavailable":"Niedostępne"
+}

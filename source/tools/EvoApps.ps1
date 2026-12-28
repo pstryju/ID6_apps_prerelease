@@ -66,6 +66,7 @@ function Get-EvoAppFiles([string]$Name,[string]$HudVariant='Legacy') {
     $definition=$script:EvoApps[$Name]
     $files=@("$Name.manifest","$Name.xml","lib$Name.so")
     if($definition.images){$files+="${Name}_ALL_Images.zip"}
+    if($Name -eq 'BoostDeck'){$files+='BoostDeck_ALL_Texts.zip'}
     if($Name -eq 'HudTest' -and $HudVariant -ne 'Legacy'){$files+='hud-shape-qnx'}
     else{$files+=@($definition.workers)}
     if($definition.ContainsKey('extra')){$files+=@($definition.extra)}

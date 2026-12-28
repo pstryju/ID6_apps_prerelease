@@ -301,95 +301,95 @@
     <models>
       <imageIdModel id="69" imageId="56300" />
       <imageIdModel id="68" imageId="57000" />
-      <raDataModel id="119" modelType="Richtext" />
+      <textIdModel id="119" textId="1000" />
       <raDataModel id="1880" modelType="Richtext" />
-      <raDataModel id="118" modelType="Richtext" />
-      <raDataModel id="120" modelType="Richtext" />
-      <raDataModel id="700" modelType="Richtext" />
+      <textIdModel id="118" textId="1053" />
+      <textIdModel id="120" textId="1000" />
+      <textIdModel id="700" textId="1000" />
       <raBoolModel id="5000" />
-      <raDataModel id="701" modelType="Richtext" />
+      <textIdModel id="701" textId="1000" />
       <raBoolModel id="5001" />
-      <raDataModel id="702" modelType="Richtext" />
+      <textIdModel id="702" textId="1000" />
       <raBoolModel id="5002" />
-      <raDataModel id="121" modelType="Richtext" />
-      <raDataModel id="720" modelType="Richtext" />
+      <textIdModel id="121" textId="1000" />
+      <textIdModel id="720" textId="1000" />
       <raBoolModel id="5020" />
-      <raDataModel id="721" modelType="Richtext" />
+      <textIdModel id="721" textId="1000" />
       <raBoolModel id="5021" />
-      <raDataModel id="122" modelType="Richtext" />
-      <raDataModel id="740" modelType="Richtext" />
+      <textIdModel id="122" textId="1000" />
+      <textIdModel id="740" textId="1000" />
       <raBoolModel id="5040" />
-      <raDataModel id="741" modelType="Richtext" />
+      <textIdModel id="741" textId="1000" />
       <raBoolModel id="5041" />
-      <raDataModel id="123" modelType="Richtext" />
-      <raDataModel id="760" modelType="Richtext" />
+      <textIdModel id="123" textId="1000" />
+      <textIdModel id="760" textId="1000" />
       <raBoolModel id="5060" />
-      <raDataModel id="761" modelType="Richtext" />
+      <textIdModel id="761" textId="1000" />
       <raBoolModel id="5061" />
-      <raDataModel id="124" modelType="Richtext" />
-      <raDataModel id="780" modelType="Richtext" />
+      <textIdModel id="124" textId="1000" />
+      <textIdModel id="780" textId="1000" />
       <raBoolModel id="5080" />
-      <raDataModel id="781" modelType="Richtext" />
+      <textIdModel id="781" textId="1000" />
       <raBoolModel id="5081" />
-      <raDataModel id="125" modelType="Richtext" />
-      <raDataModel id="800" modelType="Richtext" />
+      <textIdModel id="125" textId="1000" />
+      <textIdModel id="800" textId="1000" />
       <raBoolModel id="5100" />
-      <raDataModel id="801" modelType="Richtext" />
+      <textIdModel id="801" textId="1000" />
       <raBoolModel id="5101" />
-      <raDataModel id="802" modelType="Richtext" />
+      <textIdModel id="802" textId="1000" />
       <raBoolModel id="5102" />
-      <raDataModel id="803" modelType="Richtext" />
+      <textIdModel id="803" textId="1000" />
       <raBoolModel id="5103" />
-      <raDataModel id="804" modelType="Richtext" />
+      <textIdModel id="804" textId="1000" />
       <raBoolModel id="5104" />
-      <raDataModel id="805" modelType="Richtext" />
+      <textIdModel id="805" textId="1000" />
       <raBoolModel id="5105" />
-      <raDataModel id="806" modelType="Richtext" />
+      <textIdModel id="806" textId="1000" />
       <raBoolModel id="5106" />
-      <raDataModel id="807" modelType="Richtext" />
+      <textIdModel id="807" textId="1000" />
       <raBoolModel id="5107" />
-      <raDataModel id="808" modelType="Richtext" />
+      <textIdModel id="808" textId="1000" />
       <raBoolModel id="5108" />
-      <raDataModel id="809" modelType="Richtext" />
+      <textIdModel id="809" textId="1000" />
       <raBoolModel id="5109" />
-      <raDataModel id="126" modelType="Richtext" />
-      <raDataModel id="820" modelType="Richtext" />
+      <textIdModel id="126" textId="1000" />
+      <textIdModel id="820" textId="1000" />
       <raBoolModel id="5120" />
-      <raDataModel id="821" modelType="Richtext" />
+      <textIdModel id="821" textId="1000" />
       <raBoolModel id="5121" />
-      <raDataModel id="822" modelType="Richtext" />
+      <textIdModel id="822" textId="1000" />
       <raBoolModel id="5122" />
-      <raDataModel id="823" modelType="Richtext" />
+      <textIdModel id="823" textId="1000" />
       <raBoolModel id="5123" />
-      <raDataModel id="824" modelType="Richtext" />
+      <textIdModel id="824" textId="1000" />
       <raBoolModel id="5124" />
-      <raDataModel id="825" modelType="Richtext" />
+      <textIdModel id="825" textId="1000" />
       <raBoolModel id="5125" />
-      <raDataModel id="826" modelType="Richtext" />
+      <textIdModel id="826" textId="1000" />
       <raBoolModel id="5126" />
-      <raDataModel id="827" modelType="Richtext" />
+      <textIdModel id="827" textId="1000" />
       <raBoolModel id="5127" />
-      <raDataModel id="828" modelType="Richtext" />
+      <textIdModel id="828" textId="1000" />
       <raBoolModel id="5128" />
-      <raDataModel id="829" modelType="Richtext" />
+      <textIdModel id="829" textId="1000" />
       <raBoolModel id="5129" />
-      <raDataModel id="127" modelType="Richtext" />
-      <raDataModel id="840" modelType="Richtext" />
+      <textIdModel id="127" textId="1000" />
+      <textIdModel id="840" textId="1000" />
       <raBoolModel id="5140" />
-      <raDataModel id="841" modelType="Richtext" />
+      <textIdModel id="841" textId="1000" />
       <raBoolModel id="5141" />
-      <raDataModel id="842" modelType="Richtext" />
+      <textIdModel id="842" textId="1000" />
       <raBoolModel id="5142" />
-      <raDataModel id="843" modelType="Richtext" />
+      <textIdModel id="843" textId="1000" />
       <raBoolModel id="5143" />
-      <raDataModel id="844" modelType="Richtext" />
+      <textIdModel id="844" textId="1000" />
       <raBoolModel id="5144" />
-      <raDataModel id="845" modelType="Richtext" />
+      <textIdModel id="845" textId="1000" />
       <raBoolModel id="5145" />
-      <raDataModel id="360" modelType="Richtext" />
+      <textIdModel id="360" textId="1000" />
       <raBoolModel id="5210" />
       <raBoolModel id="5211" />
-      <raDataModel id="552" modelType="Richtext" />
+      <textIdModel id="552" textId="1000" />
       <raDataModel id="554" modelType="Richtext" />
       <raBoolModel id="5300" />
       <raBoolModel id="5301" />
@@ -423,61 +423,111 @@
       <raBoolModel id="5329" />
       <raBoolModel id="5330" />
       <raBoolModel id="5331" />
-      <raDataModel id="562" modelType="Richtext" />
+      <textIdModel id="562" textId="1000" />
       <raDataModel id="300" modelType="Richtext" />
-      <raDataModel id="340" modelType="Richtext" />
-      <raDataModel id="370" modelType="Richtext" />
+      <textIdModel id="340" textId="1000" />
+      <textIdModel id="370" textId="1000" />
       <imageIdModel id="320" imageId="55000" />
       <imageIdModel id="330" imageId="57000" />
       <raDataModel id="301" modelType="Richtext" />
-      <raDataModel id="341" modelType="Richtext" />
-      <raDataModel id="371" modelType="Richtext" />
+      <textIdModel id="341" textId="1000" />
+      <textIdModel id="371" textId="1000" />
       <imageIdModel id="321" imageId="55000" />
       <imageIdModel id="331" imageId="57000" />
       <raDataModel id="302" modelType="Richtext" />
-      <raDataModel id="342" modelType="Richtext" />
-      <raDataModel id="372" modelType="Richtext" />
+      <textIdModel id="342" textId="1000" />
+      <textIdModel id="372" textId="1000" />
       <imageIdModel id="322" imageId="55000" />
       <imageIdModel id="332" imageId="57000" />
       <raDataModel id="303" modelType="Richtext" />
-      <raDataModel id="343" modelType="Richtext" />
-      <raDataModel id="373" modelType="Richtext" />
+      <textIdModel id="343" textId="1000" />
+      <textIdModel id="373" textId="1000" />
       <imageIdModel id="323" imageId="55000" />
       <imageIdModel id="333" imageId="57000" />
       <raDataModel id="304" modelType="Richtext" />
-      <raDataModel id="344" modelType="Richtext" />
-      <raDataModel id="374" modelType="Richtext" />
+      <textIdModel id="344" textId="1000" />
+      <textIdModel id="374" textId="1000" />
       <imageIdModel id="324" imageId="55000" />
       <imageIdModel id="334" imageId="57000" />
       <raDataModel id="305" modelType="Richtext" />
-      <raDataModel id="345" modelType="Richtext" />
-      <raDataModel id="375" modelType="Richtext" />
+      <textIdModel id="345" textId="1000" />
+      <textIdModel id="375" textId="1000" />
       <imageIdModel id="325" imageId="55000" />
       <imageIdModel id="335" imageId="57000" />
       <raDataModel id="306" modelType="Richtext" />
-      <raDataModel id="346" modelType="Richtext" />
-      <raDataModel id="376" modelType="Richtext" />
+      <textIdModel id="346" textId="1000" />
+      <textIdModel id="376" textId="1000" />
       <imageIdModel id="326" imageId="55000" />
       <imageIdModel id="336" imageId="57000" />
       <raDataModel id="307" modelType="Richtext" />
-      <raDataModel id="347" modelType="Richtext" />
-      <raDataModel id="377" modelType="Richtext" />
+      <textIdModel id="347" textId="1000" />
+      <textIdModel id="377" textId="1000" />
       <imageIdModel id="327" imageId="55000" />
       <imageIdModel id="337" imageId="57000" />
       <raDataModel id="308" modelType="Richtext" />
-      <raDataModel id="348" modelType="Richtext" />
-      <raDataModel id="378" modelType="Richtext" />
+      <textIdModel id="348" textId="1000" />
+      <textIdModel id="378" textId="1000" />
       <imageIdModel id="328" imageId="58000" />
       <imageIdModel id="338" imageId="57000" />
+      <textIdModel id="60000" textId="1052" />
+      <textIdModel id="60001" textId="1053" />
+      <textIdModel id="60002" textId="1060" />
+      <textIdModel id="60003" textId="1878" />
+      <textIdModel id="60004" textId="1898" />
+      <textIdModel id="60005" textId="1904" />
+      <textIdModel id="60006" textId="1804" />
+      <textIdModel id="60007" textId="1044" />
+      <textIdModel id="60008" textId="1063" />
+      <textIdModel id="60009" textId="1855" />
+      <textIdModel id="60010" textId="1834" />
+      <textIdModel id="60011" textId="1094" />
+      <textIdModel id="60012" textId="1101" />
+      <textIdModel id="60013" textId="1089" />
+      <textIdModel id="60014" textId="1060" />
+      <textIdModel id="60015" textId="1051" />
+      <textIdModel id="60016" textId="1034" />
+      <textIdModel id="60017" textId="1909" />
+      <textIdModel id="60018" textId="1812" />
+      <textIdModel id="60019" textId="1910" />
+      <textIdModel id="60020" textId="1885" />
+      <textIdModel id="60021" textId="1833" />
+      <textIdModel id="60022" textId="1062" />
+      <textIdModel id="60023" textId="1041" />
+      <textIdModel id="60024" textId="1854" />
+      <textIdModel id="60025" textId="1913" />
+      <textIdModel id="60026" textId="1092" />
+      <textIdModel id="60027" textId="1898" />
+      <textIdModel id="60028" textId="1093" />
+      <textIdModel id="60029" textId="1827" />
+      <textIdModel id="60030" textId="1043" />
+      <textIdModel id="60031" textId="1907" />
+      <textIdModel id="60032" textId="1049" />
+      <textIdModel id="60033" textId="1876" />
+      <textIdModel id="60034" textId="1100" />
+      <textIdModel id="60035" textId="1099" />
+      <textIdModel id="60036" textId="1040" />
+      <textIdModel id="60037" textId="1896" />
+      <textIdModel id="60038" textId="1039" />
+      <textIdModel id="60039" textId="1891" />
+      <textIdModel id="60040" textId="1818" />
+      <textIdModel id="60041" textId="1892" />
+      <textIdModel id="60042" textId="1819" />
+      <textIdModel id="60043" textId="1822" />
+      <textIdModel id="60044" textId="1057" />
+      <textIdModel id="60045" textId="1908" />
+      <textIdModel id="60046" textId="1813" />
+      <textIdModel id="60047" textId="1054" />
+      <textIdModel id="60048" textId="1097" />
+      <textIdModel id="60049" textId="1828" />
     </models>
     <events>
       <popupEvent id="551" priority="3" target="550" />
       <popupEvent id="561" priority="4" target="560" />
     </events>
     <hmiStates>
-      <hmiState id="100" text="BoostDeck">
+      <hmiState id="100" textModel="60000">
         <optionComponents>
-          <button id="33" action="520" text="BoostDeck settings" />
+          <button id="33" action="520" model="60001" />
         </optionComponents>
         <components>
           <image id="209" model="69">
@@ -846,41 +896,41 @@
           <button id="126" action="527" text="" model="126" />
           <button id="127" action="528" text="" model="127" />
           <button id="1051" action="501" text="" model="360" />
-          <button id="1050" action="500" text="Configure gauges" />
+          <button id="1050" action="500" model="60002" />
         </components>
       </hmiState>
-      <hmiState id="521" parentId="520" text="Pressure">
+      <hmiState id="521" parentId="520" textModel="60003">
         <components>
           <radiobutton id="700" action="2000" model="5000" text="" textModel="700" />
           <radiobutton id="701" action="2001" model="5001" text="" textModel="701" />
           <radiobutton id="702" action="2002" model="5002" text="" textModel="702" />
         </components>
       </hmiState>
-      <hmiState id="522" parentId="520" text="Speed">
+      <hmiState id="522" parentId="520" textModel="60004">
         <components>
           <radiobutton id="720" action="2020" model="5020" text="" textModel="720" />
           <radiobutton id="721" action="2021" model="5021" text="" textModel="721" />
         </components>
       </hmiState>
-      <hmiState id="523" parentId="520" text="Temperature">
+      <hmiState id="523" parentId="520" textModel="60005">
         <components>
           <radiobutton id="740" action="2040" model="5040" text="" textModel="740" />
           <radiobutton id="741" action="2041" model="5041" text="" textModel="741" />
         </components>
       </hmiState>
-      <hmiState id="524" parentId="520" text="Gauge style">
+      <hmiState id="524" parentId="520" textModel="60006">
         <components>
           <radiobutton id="760" action="2060" model="5060" text="" textModel="760" />
           <radiobutton id="761" action="2061" model="5061" text="" textModel="761" />
         </components>
       </hmiState>
-      <hmiState id="525" parentId="520" text="Alert mode">
+      <hmiState id="525" parentId="520" textModel="60007">
         <components>
           <radiobutton id="780" action="2080" model="5080" text="" textModel="780" />
           <radiobutton id="781" action="2081" model="5081" text="" textModel="781" />
         </components>
       </hmiState>
-      <hmiState id="526" parentId="520" text="Coolant high">
+      <hmiState id="526" parentId="520" textModel="60008">
         <components>
           <radiobutton id="800" action="2100" model="5100" text="" textModel="800" />
           <radiobutton id="801" action="2101" model="5101" text="" textModel="801" />
@@ -894,7 +944,7 @@
           <radiobutton id="809" action="2109" model="5109" text="" textModel="809" />
         </components>
       </hmiState>
-      <hmiState id="527" parentId="520" text="Oil temp high">
+      <hmiState id="527" parentId="520" textModel="60009">
         <components>
           <radiobutton id="820" action="2120" model="5120" text="" textModel="820" />
           <radiobutton id="821" action="2121" model="5121" text="" textModel="821" />
@@ -908,7 +958,7 @@
           <radiobutton id="829" action="2129" model="5129" text="" textModel="829" />
         </components>
       </hmiState>
-      <hmiState id="528" parentId="520" text="Oil pressure low">
+      <hmiState id="528" parentId="520" textModel="60010">
         <components>
           <radiobutton id="840" action="2140" model="5140" text="" textModel="840" />
           <radiobutton id="841" action="2141" model="5141" text="" textModel="841" />
@@ -918,13 +968,13 @@
           <radiobutton id="845" action="2145" model="5145" text="" textModel="845" />
         </components>
       </hmiState>
-      <hmiState id="501" parentId="520" text="Engine profile">
+      <hmiState id="501" parentId="520" textModel="60011">
         <components>
-          <radiobutton id="591" action="2210" model="5210" text="Gasoline" />
-          <radiobutton id="592" action="2211" model="5211" text="Diesel (standard OBD PIDs)" />
+          <radiobutton id="591" action="2210" model="5210" textModel="60012" />
+          <radiobutton id="592" action="2211" model="5211" textModel="60013" />
         </components>
       </hmiState>
-      <hmiState id="500" parentId="520" text="Configure gauges">
+      <hmiState id="500" parentId="520" textModel="60014">
         <components>
           <button id="540" action="510" text="" model="340" />
           <button id="541" action="511" text="" model="341" />
@@ -939,45 +989,45 @@
       </hmiState>
       <popupHmiState id="550" text="Choose reading" textModel="552">
         <components>
-          <radiobutton id="3500" action="600" model="5300" text="Boost" />
-          <radiobutton id="3501" action="601" model="5301" text="AFR" />
-          <radiobutton id="3502" action="602" model="5302" text="Timing" />
-          <radiobutton id="3503" action="603" model="5303" text="Intake air" />
-          <radiobutton id="3504" action="604" model="5304" text="Trans temp" />
-          <radiobutton id="3505" action="605" model="5305" text="Rail pressure" />
-          <radiobutton id="3506" action="606" model="5306" text="Oil pressure" />
-          <radiobutton id="3507" action="607" model="5307" text="Coolant" />
-          <radiobutton id="3508" action="608" model="5308" text="Active ethanol" />
-          <radiobutton id="3509" action="609" model="5309" text="Oil temp" />
-          <radiobutton id="3510" action="610" model="5310" text="Voltage" />
-          <radiobutton id="3511" action="611" model="5311" text="Engine RPM" />
-          <radiobutton id="3512" action="612" model="5312" text="Speed" />
-          <radiobutton id="3513" action="613" model="5313" text="Engine load" />
-          <radiobutton id="3514" action="614" model="5314" text="Manifold abs." />
-          <radiobutton id="3515" action="615" model="5315" text="Air flow" />
-          <radiobutton id="3516" action="616" model="5316" text="Throttle" />
-          <radiobutton id="3517" action="617" model="5317" text="Barometric" />
-          <radiobutton id="3518" action="618" model="5318" text="Outside air" />
-          <radiobutton id="3519" action="619" model="5319" text="Fuel rate" />
-          <radiobutton id="3520" action="620" model="5320" text="Fuel level" />
-          <radiobutton id="3521" action="621" model="5321" text="Accel. pedal" />
-          <radiobutton id="3522" action="622" model="5322" text="Spark advance" />
-          <radiobutton id="3523" action="623" model="5323" text="Absolute load" />
-          <radiobutton id="3524" action="624" model="5324" text="STFT bank 1" />
-          <radiobutton id="3525" action="625" model="5325" text="LTFT bank 1" />
-          <radiobutton id="3526" action="626" model="5326" text="STFT bank 2" />
-          <radiobutton id="3527" action="627" model="5327" text="LTFT bank 2" />
-          <radiobutton id="3528" action="628" model="5328" text="Lambda target" />
-          <radiobutton id="3529" action="629" model="5329" text="Catalyst temp" />
-          <radiobutton id="3530" action="630" model="5330" text="Throttle target" />
-          <radiobutton id="3531" action="631" model="5331" text="Intercooler coolant" />
-          <button id="559" action="553" text="Cancel" />
+          <radiobutton id="3500" action="600" model="5300" textModel="60015" />
+          <radiobutton id="3501" action="601" model="5301" textModel="60016" />
+          <radiobutton id="3502" action="602" model="5302" textModel="60017" />
+          <radiobutton id="3503" action="603" model="5303" textModel="60018" />
+          <radiobutton id="3504" action="604" model="5304" textModel="60019" />
+          <radiobutton id="3505" action="605" model="5305" textModel="60020" />
+          <radiobutton id="3506" action="606" model="5306" textModel="60021" />
+          <radiobutton id="3507" action="607" model="5307" textModel="60022" />
+          <radiobutton id="3508" action="608" model="5308" textModel="60023" />
+          <radiobutton id="3509" action="609" model="5309" textModel="60024" />
+          <radiobutton id="3510" action="610" model="5310" textModel="60025" />
+          <radiobutton id="3511" action="611" model="5311" textModel="60026" />
+          <radiobutton id="3512" action="612" model="5312" textModel="60027" />
+          <radiobutton id="3513" action="613" model="5313" textModel="60028" />
+          <radiobutton id="3514" action="614" model="5314" textModel="60029" />
+          <radiobutton id="3515" action="615" model="5315" textModel="60030" />
+          <radiobutton id="3516" action="616" model="5316" textModel="60031" />
+          <radiobutton id="3517" action="617" model="5317" textModel="60032" />
+          <radiobutton id="3518" action="618" model="5318" textModel="60033" />
+          <radiobutton id="3519" action="619" model="5319" textModel="60034" />
+          <radiobutton id="3520" action="620" model="5320" textModel="60035" />
+          <radiobutton id="3521" action="621" model="5321" textModel="60036" />
+          <radiobutton id="3522" action="622" model="5322" textModel="60037" />
+          <radiobutton id="3523" action="623" model="5323" textModel="60038" />
+          <radiobutton id="3524" action="624" model="5324" textModel="60039" />
+          <radiobutton id="3525" action="625" model="5325" textModel="60040" />
+          <radiobutton id="3526" action="626" model="5326" textModel="60041" />
+          <radiobutton id="3527" action="627" model="5327" textModel="60042" />
+          <radiobutton id="3528" action="628" model="5328" textModel="60043" />
+          <radiobutton id="3529" action="629" model="5329" textModel="60044" />
+          <radiobutton id="3530" action="630" model="5330" textModel="60045" />
+          <radiobutton id="3531" action="631" model="5331" textModel="60046" />
+          <button id="559" action="553" model="60047" />
         </components>
       </popupHmiState>
-      <popupHmiState id="560" text="Error">
+      <popupHmiState id="560" textModel="60048">
         <components>
           <label id="565" model="562" />
-          <button id="564" action="563" text="OK" />
+          <button id="564" action="563" model="60049" />
         </components>
       </popupHmiState>
     </hmiStates>

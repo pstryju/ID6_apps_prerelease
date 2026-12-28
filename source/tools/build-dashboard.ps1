@@ -14,6 +14,8 @@ foreach ($path in @($EvoDirectory, $license, $docker)) {
 # ARM GCC 4.4.2 is a 32-bit host program; compile on the container's own
 # filesystem to avoid EOVERFLOW on Docker Desktop bind-mount inode numbers.
 $command = 'set -eu; cp /tmp/qnx-license /etc/qnx/license/licenses; cp -r /work/source/native /tmp/native; mkdir /tmp/frameworks; cp /evo/opt/hmi/ID5/lib/libAppFramework.A.so /evo/opt/hmi/ID5/lib/libCoreFramework.A.so /tmp/frameworks/; cd /tmp/native; NBTEVO_FRAMEWORKS_DIR=/tmp/frameworks sh build-dashboard.sh; mkdir -p /work/source/native/out; cp -r out/dashboard /work/source/native/out/'
+& $docker run --rm --network none --mount "type=bind,source=$root,target=/work" -w /work/source nbt-host-tests-full python3 tools/make_boostdeck_extended.py
+if($LASTEXITCODE){throw 'BoostDeck resource generation failed.'}
 & $docker run --rm --network none `
     --mount "type=bind,source=$root,target=/work" `
     --mount "type=bind,source=$EvoDirectory,target=/evo,readonly" `
@@ -23,6 +25,7 @@ if ($LASTEXITCODE -ne 0) { throw "QNX build failed: $LASTEXITCODE" }
 $native = Join-Path $root 'source/native'
 $output = Join-Path $native 'out/dashboard'
 $stage = Join-Path $output 'candidate'
+if(-not (Test-Path -LiteralPath (Join-Path $native 'manifests/BoostDeck_ALL_Texts.zip'))){throw 'Generate BoostDeck language resources first: tools/boostdeck_i18n.py'}
 # Retire only known generated test files. No recursion.
 foreach($app in @('AbiSmoke','CdsProbe')) {
     foreach($relative in @("candidate/$app/$app.manifest","candidate/$app/$app.xml",
@@ -96,6 +99,7 @@ foreach ($app in $script:EvoApps.Keys) {
   }
 }
 $retiredHudBoost=Join-Path $stage 'HudTest/hud-boost-most-qnx'
+Copy-Item -LiteralPath (Join-Path $native 'manifests/BoostDeck_ALL_Texts.zip') -Destination (Join-Path $stage 'BoostDeck/BoostDeck_ALL_Texts.zip')
 if(Test-Path -LiteralPath $retiredHudBoost -PathType Leaf){Remove-Item -LiteralPath $retiredHudBoost}
 # Remove only the two obsolete generated workers from the staged CDS apps.
 foreach ($relative in @('BoostDeck/boostdeck-most-qnx','ShiftDeck/shift-deck-qnx')) {

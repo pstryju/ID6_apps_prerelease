@@ -2,6 +2,7 @@
 // Network diagnostics run in the separate collector process, never in HmiMain3D.
 #include "plugin_factory.h"
 #include "deck_accent.h"
+#include "boost_texts.h"
 #include "gauge_core.h"
 #include "dial_scales.h"
 #include "diagnostic_worker.h"
@@ -136,9 +137,10 @@ public:
     virtual bool onFinalize() { shutdown(); return true; }
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel& data);
     bool gaugeVisibility(const bmw::Parcel&);
+    void localizedText(unsigned model,const char* text) { updateModel(model,bmw::TextID(boost_text_id(text))); }
     void showError(const char* message) {
         closeGaugePicker();
-        updateModel(562u,bmw::BasicString<char>(message));
+        localizedText(562u,message);
         bmw::Parcel visible(true);
         triggerEvent(561u,visible);
     }
@@ -171,7 +173,7 @@ public:
             alerts_.reset(Row-BOOST_COOLANT_ALERT);
             restartCollector();
         }
-        updateModel(118u,bmw::BasicString<char>("BoostDeck settings"));
+        localizedText(118u,"BoostDeck settings");
         updateSettings();
         refresh();
         return true;
@@ -191,7 +193,7 @@ public:
         editing_=Slot;
         char title[96];
         snprintf(title,sizeof title,"Gauge %u: %s",Slot+1,bd_name(signals_[diesel_][Slot]));
-        updateModel(552u,bmw::BasicString<char>(title));
+        localizedText(552u,title);
         updateModel(554u,bmw::BasicString<char>(""));
         for(unsigned signal=0;signal<BD_COUNT;++signal)
             updateModel(5300u+signal,signals_[diesel_][Slot]==signal);
@@ -338,7 +340,7 @@ bool BoostDeck::onInit() {
         addHandler(600u+i,action);
     }
     preferences_.load(kPreferences);
-    updateModel(118u,bmw::BasicString<char>("BoostDeck settings"));
+    localizedText(118u,"BoostDeck settings");
     gaugeAccent_=id6_native_accent_image()-id6_accent_image_first;
     updateSettings();
     updateAssignments();
@@ -415,10 +417,10 @@ void BoostDeck::updateSettings() {
         char value[32];
         settingValue(preferences_,row,preferences_.choice[row],value,sizeof value);
         snprintf(label,sizeof label,"%s: %s",kSettingLabels[row],value);
-        updateModel(120u+row,bmw::BasicString<char>(label));
+        localizedText(120u+row,label);
         for (unsigned choice=0;choice<kBoostChoices[row];++choice) {
             settingValue(preferences_,row,choice,value,sizeof value);
-            updateModel(700u+row*20u+choice,bmw::BasicString<char>(value));
+            localizedText(700u+row*20u+choice,value);
             updateModel(5000u+row*20u+choice,preferences_.choice[row]==choice);
         }
     }
@@ -463,7 +465,7 @@ void BoostDeck::updateAlerts(uint64_t now, uint64_t elapsed, const bd_frame& sho
             if (*banner) strcat(banner," | ");
             strcat(banner,text[priority[i]]);
         }
-        updateModel(119u,bmw::BasicString<char>(banner));
+        localizedText(119u,banner);
         updateModel(68u,bmw::ImageID(mask ? 56999u : kTransparent));
         alert_mask_=mask;
     }
@@ -590,12 +592,12 @@ void BoostDeck::updateAssignments() {
     for (unsigned i=0;i<kBarCount;++i) {
         char name[64];
         snprintf(name,sizeof name,"Gauge %u: %s",i+1,bd_name(signals_[diesel_][i]));
-        updateModel(340u+i,bmw::BasicString<char>(name));
+        localizedText(340u+i,name);
         const unsigned signal=signals_[diesel_][i];
         const char* caption=kGaugeCaptions[signal][i==kVerticalSlot];
-        updateModel(370u+i,bmw::BasicString<char>(caption));
+        localizedText(370u+i,caption);
     }
-    updateModel(360u,bmw::BasicString<char>(diesel_ ? "Engine profile: Diesel" : "Engine profile: Gasoline"));
+    localizedText(360u,diesel_ ? "Engine profile: Diesel" : "Engine profile: Gasoline");
     updateModel(5210u,!diesel_);
     updateModel(5211u,diesel_);
     refresh();

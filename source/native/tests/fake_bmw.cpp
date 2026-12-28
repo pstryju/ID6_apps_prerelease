@@ -1,4 +1,5 @@
 #include "fake_bmw.h"
+#include "boost_texts.h"
 #include <map>
 #include <stdlib.h>
 #include <string.h>
@@ -40,6 +41,7 @@ bool fake_fire(unsigned state, unsigned action, const bmw::Parcel& event) {
 }
 
 namespace bmw {
+void PluginApp::updateModel(unsigned int model,const TextID& text) { record(model,'s',0,boost_text_english(reinterpret_cast<const unsigned*>(&text)[0])); }
 
 template <> BasicString<char>::BasicString(const char* s) : m_data(strdup(s)) {}
 template <> BasicString<char>::BasicString(const BasicString& o) : m_data(strdup(o.m_data)) {}
@@ -82,7 +84,6 @@ void PluginApp::updateModel(unsigned int, const DataTableBase&) {}
 void PluginApp::updateModel(unsigned int model, const BasicString<char>& s) { record(model, 's', 0, s.m_data); }
 void PluginApp::updateModel(unsigned int model, int value) { record(model, 'n', (unsigned)value, 0); }
 void PluginApp::updateModel(unsigned int model, const ImageID& image) { record(model, 'i', image.id, 0); }
-void PluginApp::updateModel(unsigned int, const TextID&) {}
 void PluginApp::updateModel(unsigned int, bool) {}
 void PluginApp::addHandler(unsigned int action, const Delegate<bool, const Parcel&>& d) { handlers[action] = d; }
 void PluginApp::addHandler(unsigned int state, unsigned int action, const Delegate<bool, const Parcel&>& d) {

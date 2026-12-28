@@ -260,6 +260,8 @@ if __name__ == "__main__":
     if bool(args.images) != bool(args.images_out) or (args.images and args.images == args.images_out):
         parser.error("provide distinct --images and --images-out paths")
     update_xml()
+    from boostdeck_i18n import compile_resources
+    compile_resources(XML)
     if args.images:
         update_images(args.images, args.images_out)
         if args.images_out.stat().st_size>850_000:

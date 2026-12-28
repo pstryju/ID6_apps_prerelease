@@ -1,0 +1,15 @@
+{
+  "settings":"BoostDeck settings", "choose":"Choose reading", "configure":"Configure gauges",
+  "profile":"Engine profile", "gasoline":"Gasoline", "diesel":"Diesel (standard OBD PIDs)",
+  "profileGas":"Engine profile: Gasoline", "profileDiesel":"Engine profile: Diesel",
+  "gauge":"Gauge {number}: {signal}", "cancel":"Cancel", "ok":"OK", "error":"Error",
+  "Pressure":"Pressure", "Speed":"Speed", "Temperature":"Temperature", "Gauge style":"Gauge style",
+  "Alert mode":"Alert mode", "Coolant high":"Coolant high", "Oil temp high":"Oil temp high", "Oil pressure low":"Oil pressure low",
+  "Bars":"Bars", "Circular dials":"Circular dials", "Screen + soft chime":"Screen + soft chime", "Screen only":"Screen only", "Off":"Off",
+  "Coolant hot":"Coolant hot",
+  "Could not save DCT setting. Try again.":"Could not save DCT setting. Try again.",
+  "Could not save settings. Previous settings were retained.":"Could not save settings. Previous settings were retained.",
+  "Could not save gauge selection. Previous selection was retained.":"Could not save gauge selection. Previous selection was retained.",
+  "Could not save engine profile. Previous profile was retained.":"Could not save engine profile. Previous profile was retained.",
+  "unavailable":"Unavailable"
+}

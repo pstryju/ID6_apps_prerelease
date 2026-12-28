@@ -1,4 +1,5 @@
 /.local/
+/source/native/manifests/BoostDeck_ALL_Texts.zip
 /scp
 /source/native/build/
 /source/native/out/

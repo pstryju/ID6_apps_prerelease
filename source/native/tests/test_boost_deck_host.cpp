@@ -183,6 +183,19 @@ static int polling() {
 }
 
 int main(int argc, char** argv) {
+    if(argc==2 && !strcmp(argv[1],"i18n")) {
+        BoostPreferences prefs;
+        for(unsigned pressure=0;pressure<3;++pressure)for(unsigned temperature=0;temperature<2;++temperature){
+            prefs.choice[BOOST_PRESSURE]=pressure;prefs.choice[BOOST_TEMPERATURE]=temperature;
+            for(unsigned row=0;row<BOOST_SETTING_COUNT;++row)for(unsigned choice=0;choice<kBoostChoices[row];++choice){
+                char value[64],label[128];settingValue(prefs,row,choice,value,sizeof value);
+                snprintf(label,sizeof label,"%s: %s",kSettingLabels[row],value);
+                check(!strcmp(boost_text_english(boost_text_id(value)),value),"option has native text resource");
+                check(!strcmp(boost_text_english(boost_text_id(label)),label),"setting has native text resource");
+            }
+        }
+        return failures ? 1 : 0;
+    }
     if(argc==2 && !strcmp(argv[1],"errors")) {
         start();fake_save_ok=false;
         app->preferences_.choice[BOOST_STYLE]=0;
