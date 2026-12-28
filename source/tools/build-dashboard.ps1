@@ -47,6 +47,18 @@ try {
             Copy-Item -LiteralPath (Join-Path $native $resource) -Destination (Join-Path $folder "$app.$extension")
         }
         $library = Join-Path $output "lib$app.so"
+        if($app -eq 'DeckAppearance'){
+            # Upstream adds palette image models while packaging. The raw
+            # source XML deliberately has empty buttons awaiting this step.
+            $appearance=[IO.Compression.ZipFile]::OpenRead((Join-Path $root 'packages/appearance.zip'))
+            try{
+                foreach($extension in @('xml','manifest')){
+                    $entry=$appearance.GetEntry("$app/$app.$extension")
+                    if(-not $entry){throw "Missing packaged Appearance $extension"}
+                    [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $folder "$app.$extension"),$true)
+                }
+            }finally{$appearance.Dispose()}
+        }
         $bytes = [IO.File]::ReadAllBytes($library)
         if ($bytes[0] -ne 127 -or $bytes[1] -ne 69 -or $bytes[2] -ne 76 -or $bytes[3] -ne 70 -or
             $bytes[4] -ne 1 -or $bytes[5] -ne 1 -or [BitConverter]::ToUInt16($bytes, 16) -ne 3 -or

@@ -21,6 +21,17 @@ $frameworks = foreach ($name in @('libAppFramework.A.so','libCoreFramework.A.so'
     @{ name=$name; sha256=(Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
 }
 $failures = [Collections.Generic.List[string]]::new()
+$appearanceFolder=Join-Path $stage 'DeckAppearance'
+if(Test-Path -LiteralPath $appearanceFolder){
+    [xml]$appearanceXml=[IO.File]::ReadAllText((Join-Path $appearanceFolder 'DeckAppearance.xml'))
+    $paletteButtons=@($appearanceXml.SelectNodes('//hmiState[@id="101" or @id="102"]//button[@imageModel]'))
+    if($paletteButtons.Count -ne 40){$failures.Add('Appearance: expected 40 palette buttons with image models')}
+    foreach($button in $paletteButtons){
+        if(-not $appearanceXml.SelectSingleNode("//imageIdModel[@id='$($button.imageModel)']")){
+            $failures.Add("Appearance: unresolved palette model $($button.imageModel)")
+        }
+    }
+}
 $connectors=@{}
 foreach($app in $script:EvoApps.Keys){
     $folder=Join-Path $stage $app
