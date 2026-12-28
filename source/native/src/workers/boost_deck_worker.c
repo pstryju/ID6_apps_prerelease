@@ -31,6 +31,7 @@ static unsigned number(const char *s, unsigned lo, unsigned hi) {
 #include "egs_signal_table.h"
 #ifdef BD_EVO_PROFILE
 #include "boost_engine_profile.h"
+#include "boost_log.h"
 #endif
 
 #ifdef __QNX__
@@ -77,8 +78,10 @@ static int read_did(struct diag_link *link, unsigned ecu, unsigned did, double *
     if (scale && scale->present) did = scale->did;
     request[0]=0x22; request[1]=(unsigned char)(did>>8); request[2]=(unsigned char)did;
     prefix[0]=0x62; prefix[1]=request[1]; prefix[2]=request[2];
+    if(trace_reads)fprintf(stderr,"QUERY mono_ms=%llu ecu=%02X did=%04X\n",(unsigned long long)bd_mono_ms(),ecu,did);
     n=diag_link_request(link,ecu,request,3,prefix,3,reply,
                         diag_link_on_most(link) ? 64 : sizeof reply,500,&negative);
+    if(trace_reads)fprintf(stderr,"RESULT mono_ms=%llu ecu=%02X did=%04X rc=%d nrc=%02X\n",(unsigned long long)bd_mono_ms(),ecu,did,n,negative);
     if (n==-2) {
         fprintf(stderr,"ECU %02X DID %04X NRC %02X\n",ecu,did,negative);
         return 0;
@@ -168,7 +171,9 @@ static const struct {
 static int read_pid(struct diag_link *link, unsigned char pid, double *value, unsigned *negative) {
     unsigned char request[]={0x01,pid}, prefix[]={0x41,pid}, reply[16];
     int decoded, j;
+    if(trace_reads)fprintf(stderr,"QUERY mono_ms=%llu ecu=12 pid=%02X\n",(unsigned long long)bd_mono_ms(),pid);
     int n=diag_link_request(link,0x12,request,2,prefix,2,reply,sizeof reply,500,negative);
+    if(trace_reads)fprintf(stderr,"RESULT mono_ms=%llu ecu=12 pid=%02X rc=%d nrc=%02X\n",(unsigned long long)bd_mono_ms(),pid,n,*negative);
     if (n==-2) {
         fprintf(stderr,"ECU 12 PID %02X NRC %02X\n",pid,*negative);
         return 0;
@@ -222,6 +227,7 @@ int main(int argc, char **argv) {
     const char *host = 0;
 #ifdef BD_EVO_PROFILE
     const char *profile_name=0;
+    int diagnostic_log=0;
 #endif
     unsigned port = 6801, udp_port = BD_UDP_PORT, cycles = 0, count = 0, i;
     int demo = 0, sock, active = -1, no_trans = 0, session = 0, scanned = 0, transport = DIAG_AUTO, most_lost = 0;
@@ -262,6 +268,7 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i], "--demo")) demo = 1;
 #ifdef BD_EVO_PROFILE
         else if (!strcmp(argv[i], "--profile") && i+1<(unsigned)argc) profile_name=argv[++i];
+        else if (!strcmp(argv[i], "--diagnostic-log")) diagnostic_log=1;
 #endif
         else if (!strcmp(argv[i], "--ethanol")) ethanol = 1;
         else if (!strcmp(argv[i], "--extended")) selected |= (1u << BD_OIL_TEMP) | (1u << BD_BATTERY);
@@ -295,6 +302,12 @@ int main(int argc, char **argv) {
     cfg.host = host; cfg.port = port; cfg.transport = transport; cfg.kind = DIAG_LOOP;
     cfg.dsi_name = "boostdeck"; cfg.session = session;
     diag_link_signals();
+#ifdef BD_EVO_PROFILE
+    if(diagnostic_log && bd_log_start()){
+        trace_reads=1;
+        fprintf(stderr,"BOOST_LOG_START mono_ms=%llu signals=%u transport=%d\n",(unsigned long long)bd_mono_ms(),selected,transport);
+    }
+#endif
     if (trace_reads) most_log_level(MOST_LOG_I);
     if (session && (parent <= 1 || demo)) return 2;
     sock = socket(AF_INET, SOCK_DGRAM, 0);
@@ -316,6 +329,9 @@ int main(int argc, char **argv) {
     fprintf(stderr, "%s: 2016 340i candidate profile; validate against ISTA/logger.\n",
         demo ? "DEMO / NO VEHICLE CONNECTION" : host ? "READ ONLY / HSFZ" : "READ ONLY / MOST");
     while (diag_running && (!cycles || count < cycles) && (!session || getppid() == parent)) {
+#ifdef BD_EVO_PROFILE
+        bd_log_tick();
+#endif
         uint64_t start = bd_mono_ms();
         f.seq++;
         if (demo) {
@@ -529,6 +545,7 @@ int main(int argc, char **argv) {
             if (idle_ms) pause_ms((int)idle_ms);
         }
     }
+    fprintf(stderr,"BOOST_LOG_STOP mono_ms=%llu lost=%d running=%d\n",(unsigned long long)bd_mono_ms(),most_lost,(int)diag_running);
     diag_link_close(&link);
     close(sock);
     if (active >= 0) close(active);

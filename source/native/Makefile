@@ -196,7 +196,7 @@ build/configurable-core.o: $(CORE) $(HEADERS) | build
 build/test-boost-config: tests/test_boost_config.cpp src/boost_cds.h build/configurable-core.o $(HEADERS) | build
 	$(CXX) $(CXXFLAGS) $(INCLUDES) -O2 -std=c++98 -Wall -Wextra -Werror -DPERF_LAB -DBD_STOCK_DME -DBD_CONFIGURABLE -Isrc $(filter %.cpp %.o,$^) -lm -o $@
 
-build/test-boost-configurable: src/workers/boost_deck_worker.c src/boost_engine_profile.h src/engine_profiles.h $(HEADERS) $(CORE_LINK) tests/boost_most_env.c $(MOST_FAKE) $(MOST) $(MOST_HEADERS) | build
+build/test-boost-configurable: src/workers/boost_deck_worker.c src/boost_log.h src/boost_engine_profile.h src/engine_profiles.h $(HEADERS) $(CORE_LINK) tests/boost_most_env.c $(MOST_FAKE) $(MOST) $(MOST_HEADERS) | build
 	$(CC) $(CFLAGS) -DMOST_HOST -DBD_EVO_PROFILE -Isrc -Itests $(filter %.c,$^) -pthread -lm -o $@
 
 build/test-hud-cds-reader: tests/test_hud_cds_reader.cpp src/workers/cds_reader.cpp src/ipc/hud_sample.h src/hud_feed.h build/configurable-core.o | build
@@ -207,6 +207,7 @@ test: check-reap build/test-f150 build/test-core-locale build/beamer build/road-
 	./build/test-hud-cds-reader
 	./build/test-boost-config
 	$(PYTHON) -B tests/test_boost_configurable.py
+	$(PYTHON) -B tests/test_boost_log.py
 	./build/test-hud-trace
 	./build/test-engine-profiles
 	./build/test-hud-core

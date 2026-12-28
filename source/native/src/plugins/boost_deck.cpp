@@ -377,7 +377,7 @@ void BoostDeck::startVisibleCollector() {
     if(!mask) return;
     char selected[16];snprintf(selected,sizeof selected,"%u",mask);
     visible_since_=bd_mono_ms();
-    const char *args[]={kCollector,"--transport","most","--no-trans","--session","--signals",selected,diesel_?"--diesel":0,0};
+    const char *args[]={kCollector,"--transport","most","--no-trans","--session","--diagnostic-log","--signals",selected,diesel_?"--diesel":0,0};
     collector_=launch(args,-1);
 #else
     char selected[16];

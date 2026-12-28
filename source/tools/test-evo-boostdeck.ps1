@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param([string]$Head='169.254.199.119',[switch]$Parked,[switch]$InventoryOnly,
+    [ValidateRange(0,40)][int]$DurationSeconds=0,
     [ValidateRange(0,2147483647)][int]$TargetProcessId=0,[Security.SecureString]$Password)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/EvoDeploy.ps1"
@@ -31,6 +32,24 @@ if(-not $InventoryOnly){$commands+=@(
     'echo BOOSTDECK_WORKER_EXIT=$rc',
     'echo BOOSTDECK_CHECK_COMPLETE'
 )}else{$commands+='echo BOOSTDECK_CHECK_COMPLETE'}
+if($DurationSeconds -and -not $InventoryOnly){
+    # One collector, with the original session/transport settings. No retries
+    # or ECU writes added by the capture. The shell owns and reaps both jobs.
+    $single=@($commands|Where-Object {$_ -like 'LD_LIBRARY_PATH=*boostdeck-collector-qnx*'})[0]
+    $index=[Array]::IndexOf($commands,$single)
+    $bounded=@(
+        ($single.Replace('--cycles 1','--session')+' &'),
+        'worker=$!',
+        "( sleep $DurationSeconds; kill -TERM `"`$worker`" 2>/dev/null ) &",
+        'timer=$!',
+        'wait "$worker"',
+        'worker_rc=$?',
+        'kill -TERM "$timer" 2>/dev/null || true',
+        'wait "$timer" 2>/dev/null || true',
+        'echo BOOSTDECK_WORKER_EXIT=$worker_rc'
+    )
+    $commands=@($commands[0..($index-1)])+$bounded+@('echo BOOSTDECK_CHECK_COMPLETE')
+}
 $scriptText=(($commands -join "`n")+"`n").Replace("`r`n","`n").Replace("`r","`n")
 Initialize-EvoConnection -Head $Head -Password $Password
 $result=Invoke-Evo -Command 'sh -s' -InputBytes ([Text.Encoding]::UTF8.GetBytes($scriptText)) -Activity 'BoostDeck: procesy, porty i jedna seria odczytow MOST'

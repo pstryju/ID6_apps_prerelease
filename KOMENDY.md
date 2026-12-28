@@ -1,5 +1,14 @@
 # Komendy projektu
 
+**Automatyczne logi BoostDeck:** po zainstalowaniu bieżącego buildu samo otwarcie
+aplikacji uruchamia zapis collectora w `/mnt/share/ID6Apps-BoostDeck-logs/` na HDD.
+`collector.log` i trzy poprzednie pliki rotują przy około 256 KiB na plik
+(łącznie około 1 MiB, z niewielkim przekroczeniem do końca cyklu odczytu).
+Brak zamontowanego HDD lub błąd otwarcia wyłącza zapis bez zastępowania go
+zapisem na NAND. Przy kolejnym podłączeniu laptopa pobierz wszystkie cztery
+pliki, zanim ponownie otworzysz BoostDeck. Logi zapisują zapytania/odpowiedzi
+diagnostyczne i czasy monotoniczne; przechowuj je prywatnie.
+
 ## Instalator graficzny Windows (.NET)
 
 Uruchom **`Evo-Installer.cmd`**. Okno pokazuje aplikacje wykryte w repo,
