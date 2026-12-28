@@ -831,10 +831,9 @@
           </label>
         </components>
       </hmiState>
-      <hmiState id="520" parentId="100" text="BoostDeck settings">
+      <hmiState id="520" parentId="100" text="BoostDeck settings" textModel="118">
         <components>
           <button id="1880" action="5750" text="" model="1880" />
-          <label id="118" model="118" />
           <button id="120" action="521" text="" model="120" />
           <button id="121" action="522" text="" model="121" />
           <button id="122" action="523" text="" model="122" />
@@ -937,7 +936,6 @@
       </hmiState>
       <popupHmiState id="550" text="Choose reading" textModel="552">
         <components>
-          <label id="555" model="554" />
           <radiobutton id="3500" action="600" model="5300" text="Boost" />
           <radiobutton id="3501" action="601" model="5301" text="AFR" />
           <radiobutton id="3502" action="602" model="5302" text="Timing" />

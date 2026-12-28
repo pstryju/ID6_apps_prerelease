@@ -1,4 +1,5 @@
-== shown, no data yet (92 models changed)
+== shown, no data yet (93 models changed)
+  118 text 'BoostDeck settings'
   120 text 'Pressure: psi'
   121 text 'Speed: mph'
   122 text 'Temperature: °F'
@@ -131,8 +132,7 @@
 == burst: a packet from the future is ignored (25.0 stays) (2 models changed)
   300 text '25.0 psi'
   320 image 55023
-== pressure to bar (10 models changed)
-  118 text ''
+== pressure to bar (9 models changed)
   120 text 'Pressure: bar'
   300 text '1.7 bar'
   305 text '120 bar'

@@ -140,7 +140,7 @@ public:
         const bool saved=toggleDctTemperature();
         if (saved) restartCollector();
         updateSettings();
-        updateModel(118u,bmw::BasicString<char>(saved ? "" : "Could not save DCT setting"));
+        updateModel(118u,bmw::BasicString<char>(saved ? "BoostDeck settings" : "Could not save DCT setting"));
         return true;
     }
     template <unsigned Row, unsigned Choice> bool changeSetting(const bmw::Parcel&) {
@@ -159,7 +159,7 @@ public:
             alerts_.reset(Row-BOOST_COOLANT_ALERT);
             restartCollector();
         }
-        updateModel(118u,bmw::BasicString<char>(""));
+        updateModel(118u,bmw::BasicString<char>("BoostDeck settings"));
         updateSettings();
         refresh();
         return true;
@@ -202,6 +202,7 @@ public:
                 for(unsigned signal=0;signal<BD_COUNT;++signal)
                     updateModel(5300u+signal,signals_[diesel_][editing_]==signal);
                 updateModel(554u,bmw::BasicString<char>("Could not save gauge selection. Try again."));
+                updateModel(552u,bmw::BasicString<char>("Could not save gauge selection. Try again."));
             }
         } else closeGaugePicker();
         return true;
@@ -323,6 +324,7 @@ bool BoostDeck::onInit() {
         addHandler(600u+i,action);
     }
     preferences_.load(kPreferences);
+    updateModel(118u,bmw::BasicString<char>("BoostDeck settings"));
     gaugeAccent_=id6_native_accent_image()-id6_accent_image_first;
     updateSettings();
     updateAssignments();

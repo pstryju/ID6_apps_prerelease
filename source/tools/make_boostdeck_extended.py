@@ -111,11 +111,12 @@ def update_xml():
     placed(components, "label", 218, 119, 14, 421, WIDTH - 28, 43)
 
     settings = page(states, 520, 100, "BoostDeck settings")
+    settings_state = states.find("hmiState[@id='520']")
+    settings_state.set("textModel", "118")
     ET.SubElement(actions, "raAction", id="5750")
     richtext(models, 1880)
     button(settings, 1880, 5750, model=1880)
     richtext(models, 118)
-    ET.SubElement(settings, "label", id="118", model="118")
     for row, (name, count) in enumerate(SETTINGS):
         target = 521 + row
         goto(actions, target, target)
@@ -146,7 +147,6 @@ def update_xml():
     ET.SubElement(events, "popupEvent", id="551", priority="3", target="550")
     popup = ET.SubElement(states, "popupHmiState", id="550", text="Choose reading", textModel="552")
     picker = ET.SubElement(popup, "components")
-    ET.SubElement(picker, "label", id="555", model="554")
     for signal in range(len(SIGNALS)):
         radio_model(models, 5300 + signal)
         ET.SubElement(actions, "raAction", id=str(600 + signal))

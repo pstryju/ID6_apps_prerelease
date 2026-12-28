@@ -47,7 +47,9 @@ class PopupPickerTest(unittest.TestCase):
             self.assertEqual(row.get('text'),generator.SIGNALS[signal])
             self.assertIsNotNone(root.find(f".//actions/raAction[@id='{600+signal}']"))
         self.assertIsNotNone(popup.find(".//button[@action='553']"))
-        self.assertIsNotNone(popup.find(".//label[@model='554']"))
+        self.assertIsNone(popup.find(".//label[@model='554']"))
+        self.assertEqual(root.find(".//hmiState[@id='520']").get('textModel'),'118')
+        self.assertIsNone(root.find(".//hmiState[@id='520']/components/label[@model='118']"))
 
     def test_model_and_navigation_references_are_valid(self):
         root=self.generate()
