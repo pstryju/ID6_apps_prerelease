@@ -32,7 +32,7 @@ class PopupPickerTest(unittest.TestCase):
             self.assertIsNotNone(config.find(f"button[@action='{identifier}']"))
             self.assertIsNotNone(actions.find(f"raAction[@id='{identifier}']"))
             self.assertIsNone(root.find(f".//hmiState[@id='{identifier}']"))
-        self.assertEqual(len(root.findall('.//popupHmiState')),1)
+        self.assertEqual(len(root.findall('.//popupHmiState')),2)
         self.assertIsNotNone(root.find(".//popupEvent[@id='551'][@target='550']"))
         self.assertIsNone(actions.find("hmiAction[@target='550']"))
 
@@ -63,6 +63,14 @@ class PopupPickerTest(unittest.TestCase):
         for category in ('models','hmiStates'):
             ids=[node.get('id') for node in root.find('.//'+category)]
             self.assertEqual(len(ids),len(set(ids)))
+
+    def test_error_has_separate_popup_and_explicit_acknowledgement(self):
+        root=self.generate()
+        popup=root.find(".//popupHmiState[@id='560']")
+        self.assertIsNotNone(popup.find(".//label[@model='562']"))
+        self.assertIsNotNone(popup.find(".//button[@action='563'][@text='OK']"))
+        self.assertIsNotNone(root.find(".//popupEvent[@id='561'][@target='560']"))
+        self.assertIsNotNone(root.find(".//actions/raAction[@id='563']"))
 
 
 if __name__=='__main__': unittest.main()

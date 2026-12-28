@@ -287,6 +287,7 @@
       <raAction id="630" />
       <raAction id="631" />
       <raAction id="553" />
+      <raAction id="563" />
       <raAction id="510" />
       <raAction id="511" />
       <raAction id="512" />
@@ -422,6 +423,7 @@
       <raBoolModel id="5329" />
       <raBoolModel id="5330" />
       <raBoolModel id="5331" />
+      <raDataModel id="562" modelType="Richtext" />
       <raDataModel id="300" modelType="Richtext" />
       <raDataModel id="340" modelType="Richtext" />
       <raDataModel id="370" modelType="Richtext" />
@@ -470,6 +472,7 @@
     </models>
     <events>
       <popupEvent id="551" priority="3" target="550" />
+      <popupEvent id="561" priority="4" target="560" />
     </events>
     <hmiStates>
       <hmiState id="100" text="BoostDeck">
@@ -969,6 +972,12 @@
           <radiobutton id="3530" action="630" model="5330" text="Throttle target" />
           <radiobutton id="3531" action="631" model="5331" text="Intercooler coolant" />
           <button id="559" action="553" text="Cancel" />
+        </components>
+      </popupHmiState>
+      <popupHmiState id="560" text="Error">
+        <components>
+          <label id="565" model="562" />
+          <button id="564" action="563" text="OK" />
         </components>
       </popupHmiState>
     </hmiStates>

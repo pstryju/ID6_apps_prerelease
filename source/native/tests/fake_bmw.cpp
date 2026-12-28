@@ -5,6 +5,7 @@
 
 std::vector<FakeUpdate> fake_updates;
 std::vector<FakePost> fake_posts;
+std::vector<FakeEvent> fake_events;
 
 namespace {
 typedef bmw::Delegate<bool, const bmw::Parcel&> Handler;
@@ -29,6 +30,7 @@ void record(unsigned model, char kind, unsigned number, const char* text) {
 void fake_reset() {
     fake_updates.clear();
     fake_posts.clear();
+    fake_events.clear();
     handlers.clear();
 }
 
@@ -89,7 +91,10 @@ void PluginApp::addHandler(unsigned int state, unsigned int action, const Delega
 void PluginApp::addHandlerWithMap(unsigned int, unsigned int, const Delegate<bool, const Map<unsigned int, Variant>&>&) {}
 void PluginApp::setProperty(unsigned int, unsigned int, const Parcel&) {}
 void PluginApp::triggerEvent(unsigned int) {}
-void PluginApp::triggerEvent(unsigned int, const Parcel&) {}
+void PluginApp::triggerEvent(unsigned int id, const Parcel& data) {
+    bool visible=false;data.readBool(visible);
+    FakeEvent event={id,visible};fake_events.push_back(event);
+}
 
 bool PluginApp::start() { return true; }
 bool PluginApp::stop() { return true; }

@@ -153,6 +153,13 @@ def update_xml():
         radio(picker, 3500 + signal, 600 + signal, 5300 + signal, SIGNALS[signal])
     ET.SubElement(actions, "raAction", id="553")
     button(picker, 559, 553, "Cancel")
+    richtext(models, 562)
+    ET.SubElement(events, "popupEvent", id="561", priority="4", target="560")
+    error = ET.SubElement(states, "popupHmiState", id="560", text="Error")
+    error_components = ET.SubElement(error, "components")
+    ET.SubElement(error_components, "label", id="565", model="562")
+    ET.SubElement(actions, "raAction", id="563")
+    button(error_components, 564, 563, "OK")
     for i in range(SLOTS):
         x, y = tile(i)
         for model in (300 + i, 340 + i, 370 + i):

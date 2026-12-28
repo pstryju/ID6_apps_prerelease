@@ -24,6 +24,8 @@ struct FakePost {
 
 extern std::vector<FakeUpdate> fake_updates;
 extern std::vector<FakePost> fake_posts;
+struct FakeEvent { unsigned id; bool visible; };
+extern std::vector<FakeEvent> fake_events;
 
 // Runs the handler registered with addHandler(state, action) (state 0 = no state).
 bool fake_fire(unsigned state, unsigned action, const bmw::Parcel& event);

@@ -151,6 +151,7 @@ test-plugins: check-poll-coverage build/test-boost-deck build/test-shift-deck bu
 	./build/test-shift-deck display | diff - tests/golden/shift-deck-display.txt
 	./build/test-launch-deck display | diff - tests/golden/launch-deck-display.txt
 	./build/test-boost-deck polling
+	./build/test-boost-deck errors
 	./build/test-shift-deck polling
 	./build/test-launch-deck polling
 

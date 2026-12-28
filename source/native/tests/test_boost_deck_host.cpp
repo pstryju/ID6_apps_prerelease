@@ -7,7 +7,8 @@
 #include "fake_bmw.h"
 #include "gauge_preferences.h"
 // The plugin's settings path is the car's flash: pretend every save works and write nothing.
-static bool fake_save(const char*, const unsigned char*, size_t) { return true; }
+static bool fake_save_ok=true;
+static bool fake_save(const char*, const unsigned char*, size_t) { return fake_save_ok; }
 #define savePersistentBytes fake_save
 #include BOOST_DECK_SOURCE
 #include <map>
@@ -182,6 +183,19 @@ static int polling() {
 }
 
 int main(int argc, char** argv) {
+    if(argc==2 && !strcmp(argv[1],"errors")) {
+        start();fake_save_ok=false;
+        app->preferences_.choice[BOOST_STYLE]=0;
+        bmw::Parcel event;
+        app->changeSetting<BOOST_STYLE,1>(event);
+        check(app->preferences_.choice[BOOST_STYLE]==0,"failed save retains previous settings");
+        check(!fake_events.empty() && fake_events.back().id==561 && fake_events.back().visible,"failed save opens error popup");
+        for(int i=0;i<5;++i)tick();
+        check(fake_events.back().id==561 && fake_events.back().visible,"polling does not auto-dismiss error");
+        check(fake_fire(0u,563u,event),"OK action is registered");
+        check(fake_events.back().id==561 && !fake_events.back().visible,"OK closes error popup");
+        delete app;app=0;return failures ? 1 : 0;
+    }
     if (argc == 2 && !strcmp(argv[1], "display")) return display();
     if (argc == 2 && !strcmp(argv[1], "polling")) return polling();
     fprintf(stderr, "usage: %s display|polling\n", argv[0]);

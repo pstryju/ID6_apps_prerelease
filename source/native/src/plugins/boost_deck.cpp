@@ -136,11 +136,22 @@ public:
     virtual bool onFinalize() { shutdown(); return true; }
     virtual bool invokeDataUpdate(unsigned key, const bmw::Parcel& data);
     bool gaugeVisibility(const bmw::Parcel&);
+    void showError(const char* message) {
+        closeGaugePicker();
+        updateModel(562u,bmw::BasicString<char>(message));
+        bmw::Parcel visible(true);
+        triggerEvent(561u,visible);
+    }
+    bool acknowledgeError(const bmw::Parcel&) {
+        bmw::Parcel visible(false);
+        triggerEvent(561u,visible);
+        return true;
+    }
     bool changeDctTemperature(const bmw::Parcel&) {
         const bool saved=toggleDctTemperature();
         if (saved) restartCollector();
         updateSettings();
-        updateModel(118u,bmw::BasicString<char>(saved ? "BoostDeck settings" : "Could not save DCT setting"));
+        if(!saved) showError("Could not save DCT setting. Try again.");
         return true;
     }
     template <unsigned Row, unsigned Choice> bool changeSetting(const bmw::Parcel&) {
@@ -151,7 +162,8 @@ public:
         BoostPreferences changed=preferences_;
         changed.choice[Row]=Choice;
         if (!changed.save(kPreferences)) {
-            updateModel(118u,bmw::BasicString<char>("Could not save settings"));
+            updateSettings();
+            showError("Could not save settings. Previous settings were retained.");
             return true;
         }
         preferences_=changed;
@@ -201,8 +213,7 @@ public:
                 selected=before;
                 for(unsigned signal=0;signal<BD_COUNT;++signal)
                     updateModel(5300u+signal,signals_[diesel_][editing_]==signal);
-                updateModel(554u,bmw::BasicString<char>("Could not save gauge selection. Try again."));
-                updateModel(552u,bmw::BasicString<char>("Could not save gauge selection. Try again."));
+                showError("Could not save gauge selection. Previous selection was retained.");
             }
         } else closeGaugePicker();
         return true;
@@ -213,7 +224,8 @@ public:
             if (saveAssignments()) assignmentsChanged();
             else {
                 diesel_=!Diesel;
-                updateModel(360u,bmw::BasicString<char>("Could not save engine profile"));
+                updateAssignments();
+                showError("Could not save engine profile. Previous profile was retained.");
             }
         }
         return true;
@@ -273,6 +285,8 @@ bool BoostDeck::onInit() {
     action.m_exec=&bmw::Delegate<bool,const bmw::Parcel&>::execImpl<BoostDeck,&BoostDeck::gaugeVisibility>;
     addHandler(100u,11u,action);
     typedef bmw::Delegate<bool,const bmw::Parcel&> Action;
+    action.m_exec=&Action::execImpl<BoostDeck,&BoostDeck::acknowledgeError>;
+    addHandler(563u,action);
     action.m_exec=&Action::execImpl<BoostDeck,&BoostDeck::changeDctTemperature>;
     addHandler(5750u,action);
     typedef bool (*Handler)(void*,const bmw::Parcel&);

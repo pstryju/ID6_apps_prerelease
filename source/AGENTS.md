@@ -1,5 +1,7 @@
 # Working on this project
 
+- Application errors requiring acknowledgement (for example failed saves or commands) should use a dedicated modal RHMI popup with an explicit OK action by default. Keep normal lists free of empty status rows, retain the previous state on failure, and do not auto-dismiss errors on a timer. Transient missing telemetry stays unavailable without repeated modal popups.
+
 [AgentReadMe](../AgentReadMe.md) covers setup, automation, and unlisted firmware.
 
 - Read [PORTING.md](docs/PORTING.md), [SIGNALS.md](docs/SIGNALS.md), and [BUILD.md](docs/BUILD.md) before changing diagnostic definitions or head-unit compatibility.
