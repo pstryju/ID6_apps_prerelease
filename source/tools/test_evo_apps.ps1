@@ -23,6 +23,8 @@ Reject {Resolve-EvoApps @()}
 if(@(Resolve-EvoApps @('scp'))[0] -cne 'Scp'){throw 'System SCP selection failed.'}
 Reject {Resolve-EvoApps @('Scp','BoostDeck')}
 if(@(Get-EvoAppFiles 'MhdMaps') -notcontains 'exhaust-flap-worker-qnx'){throw 'MHD requires its independent exhaust worker.'}
+if(@(Get-EvoAppFiles 'ExhaustFlap') -notcontains 'exhaust-flap-worker-qnx' -or
+   @(Get-EvoAppFiles 'ExhaustFlap') -contains 'mhd-maps-qnx'){throw 'Standalone exhaust app must not require MHD.'}
 if(@(Get-EvoAppFiles 'BoostDeck') -notcontains 'boostdeck-collector-qnx' -or
    @(Get-EvoAppFiles 'BoostDeck') -contains 'boostdeck-most-qnx'){throw 'BoostDeck must ship only the shared upstream collector.'}
 if(@(Get-EvoAppFiles 'Bootmod3Suite') -notcontains 'LICENSE.txt'){throw 'Bootmod3 license missing.'}

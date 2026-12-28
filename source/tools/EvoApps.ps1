@@ -11,6 +11,7 @@ $script:EvoApps = [ordered]@{
     WarmDeck      = @{ package='warmdeck.zip'; images=$true; workers=@('warmdeck-collector-qnx'); gateway=$true }
     HybridDeck    = @{ package='hybriddeck.zip'; images=$true; workers=@('hybriddeck-collector-qnx'); gateway=$true }
     MhdMaps       = @{ package='dashboard.zip'; images=$true; workers=@('mhd-maps-qnx','exhaust-flap-worker-qnx'); gateway=$true }
+    ExhaustFlap   = @{ package=''; images=$false; workers=@('exhaust-flap-worker-qnx'); gateway=$true }
     Bootmod3Suite = @{ package='bootmod3.zip'; images=$true; workers=@('bootmod3-qnx'); gateway=$true }
     MgFlasher     = @{ package='mgflasher.zip'; images=$true; workers=@('mgflasher-qnx'); gateway=$true }
 }

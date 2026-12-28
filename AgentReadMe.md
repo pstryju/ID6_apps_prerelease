@@ -1,5 +1,16 @@
 # AgentReadMe
 
+## Local standalone exhaust menu
+
+The local build includes `ExhaustFlap` (connector 246, version 1.0.0), independent
+of MHD. Install with `Install-Evo.cmd -Apps ExhaustFlap` or the GUI. It reuses the
+unchanged exhaust worker and HSFZ/MOST transport. Its native radio buttons show
+only the last command acknowledged in this session, not a position sensor.
+No command runs on startup. Errors require acknowledgement in a modal popup.
+Keep this standalone folder when updating MhdMaps; the historical instruction
+below to retire the older standalone plugin does not apply to this local menu.
+MHD+ Suite retains its existing flap controls.
+
 ## Select the apps
 
 Ask the owner for their choice of **MHD+ Suite** or **Bootmod3 Suite**, and whether they want **xDrive Control (experimental)**. Install only the selected tuning menu. Install xDrive Control (experimental) only when selected. BoostDeck, ShiftDeck, and Engine Fault Codes are independent apps.

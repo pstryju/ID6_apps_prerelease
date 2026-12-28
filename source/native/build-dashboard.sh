@@ -47,7 +47,7 @@ c -U_QNX_SOURCE -D_QNX_SOURCE= -O2 src/appearance/snow.c -lm -lsocket -o "$out/d
 c -U_QNX_SOURCE -D_QNX_SOURCE= -O2 src/appearance/accent_tool.c -lz -lm -o "$out/deck-accent-qnx"
 # Standard upstream menus/workers use the validated Evo framework pair too.
 # Keep these separate from the custom CDS/MOST BoostDeck and CDS ShiftDeck.
-for item in WarmDeck:warm_deck HybridDeck:hybrid_deck MhdMaps:mhd_maps Bootmod3Suite:bootmod3_suite MgFlasher:mg_flasher; do
+for item in WarmDeck:warm_deck HybridDeck:hybrid_deck MhdMaps:mhd_maps ExhaustFlap:exhaust_flap Bootmod3Suite:bootmod3_suite MgFlasher:mg_flasher; do
     app=${item%:*}; src=${item#*:}
     cxx -Isrc -Isrc/common -Isrc/ipc -Isrc/plugins -Isrc/workers -Isdk -O2 \
         -fno-strict-aliasing -fno-exceptions -fPIC -shared "src/plugins/$src.cpp" "$out/core.o" \

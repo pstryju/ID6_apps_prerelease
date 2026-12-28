@@ -118,6 +118,7 @@ i nie instaluje portów EntryNav2.
 | `WarmDeck` | Temperatury i rozgrzewanie |
 | `HybridDeck` | Dane napędu hybrydowego |
 | `MhdMaps` | MHD+ Suite, wraz z osobnym workerem klapy |
+| `ExhaustFlap` | Samodzielne sterowanie klapą wydechu, bez MHD; systemowe kontrolki iDrive |
 | `Bootmod3Suite` | Bootmod3 Suite |
 | `MgFlasher` | MG Flasher |
 
@@ -126,6 +127,25 @@ zależy od modułów i oprogramowania samochodu. HUD jest początkowo wyłączon
 `Uninstall-Evo.cmd` wycofuje całą ostatnią instalację, również tę obejmującą `All`,
 i przywraca poprzednie foldery. Samo usunięcie menu nie cofa ustawień wysłanych
 wcześniej z aplikacji do samochodu.
+
+### Klapa wydechu bez MHD
+
+```powershell
+.\Install-Evo.cmd -Apps ExhaustFlap
+```
+
+W menu **Exhaust Flap** są systemowe przyciski wyboru **Auto (DME control)**,
+**Open** i **Closed**. Zaznaczenie pokazuje ostatnią komendę potwierdzoną przez DME
+w bieżącej sesji, a nie odczyt fizycznego położenia klapy. Początkowo żadna pozycja
+nie jest zaznaczona. Aplikacja nie wysyła komend przy uruchomieniu ani po uśpieniu.
+Odmowa lub błąd wyświetla popup wymagający OK i zachowuje poprzednie potwierdzenie.
+
+Aplikacja używa tego samego workera co MHD+ Suite: najpierw HSFZ, a gdy niedostępny,
+MOST. Nie wymaga instalacji `MhdMaps`; jest też dostępna w instalatorze graficznym
+i w `-Apps All`. Funkcja klapy w MHD+ Suite pozostaje dostępna.
+Usunięcie aplikacji nie wysyła komendy Auto — wybierz ją przed usunięciem, jeżeli
+chcesz oddać sterowanie DME. Cofnięcie ostatniej instalacji: `.\Uninstall-Evo.cmd`;
+usunięcie wybranej aplikacji jest dostępne w instalatorze graficznym.
 
 ### Systemowy SCP
 

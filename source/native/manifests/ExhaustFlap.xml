@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="211" text="Exhaust Flap">
+    <entryButton id="1" action="10"><properties><property id="23" value="2" /></properties></entryButton>
+    <actions><hmiAction id="10" target="100" /><raAction id="21" /><raAction id="22" /><raAction id="23" /><raAction id="73" /></actions>
+    <models>
+      <raDataModel id="50" modelType="Richtext" />
+      <raBoolModel id="60" /><raBoolModel id="61" /><raBoolModel id="62" />
+      <raDataModel id="72" modelType="Richtext" />
+    </models>
+    <events><popupEvent id="71" priority="4" target="70" /></events>
+    <hmiStates>
+      <hmiState id="100" text="Exhaust Flap">
+        <components>
+          <radiobutton id="201" action="21" model="60" text="Auto (DME control)" />
+          <radiobutton id="202" action="22" model="61" text="Open" />
+          <radiobutton id="203" action="23" model="62" text="Closed" />
+          <label id="204" model="50" />
+        </components>
+      </hmiState>
+      <popupHmiState id="70" text="Exhaust Flap: error">
+        <components><label id="74" model="72" /><button id="75" action="73" text="OK" /></components>
+      </popupHmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
