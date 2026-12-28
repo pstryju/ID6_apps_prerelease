@@ -17,7 +17,8 @@ static int evo_profile_init(const char *executable, const char *selected) {
     return evo_profile && evo_profile->count;
 }
 
-static int evo_profile_apply(struct diag_link *link, struct dme_signal_slot *scale, int diesel) {
+static int evo_profile_apply(struct diag_link *link, struct dme_signal_slot *scale, int diesel,
+                             unsigned *periods,unsigned *first_delay) {
     if (!evo_profile) {
         const unsigned dids[]={0xf150,0xf187,0xf189};
         unsigned i; int identity=0;
@@ -41,6 +42,7 @@ static int evo_profile_apply(struct diag_link *link, struct dme_signal_slot *sca
             const bd_signal *s=&read->signal;
             unsigned at=read->slot==BD_COUNT ? 0 : read->slot+1;
             if (s->service!=0x22 || at>=10) continue;
+            if(at<9){periods[at]=read->period_ms;first_delay[at]=read->period_ms;}
             scale[at].present=1; scale[at].did=s->identifier;
             scale[at].width=s->width; scale[at].is_signed=s->signed_value;
             scale[at].mul=s->scale; scale[at].div=1; scale[at].add=s->offset;

@@ -10,6 +10,16 @@ import unittest
 WORKER=Path(__file__).resolve().parents[1]/'build/test-boost-configurable'
 
 class ConfigurableMost(unittest.TestCase):
+    def test_profile_cadence_does_not_poll_every_did_each_tick(self):
+        frames,log=self.collect(111,extra=('--session',))
+        import re
+        counts=dict((key,int(value)) for key,value in re.findall(r'(22[0-9A-F]{4})=(\d+)',log))
+        self.assertGreater(counts['224205'],2)
+        self.assertLess(counts['224205'],30)
+        self.assertLess(counts['225889'],12)
+        self.assertLess(counts['224A49'],12)
+        self.assertLess(counts['22586F'],8)
+
     def test_highest_signal_bit_is_accepted_without_inventing_a_mapping(self):
         frames,log=self.collect(1<<31)
         self.assertFalse(any(mask for mask,values in frames))

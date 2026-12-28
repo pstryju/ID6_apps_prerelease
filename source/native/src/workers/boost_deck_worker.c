@@ -242,8 +242,8 @@ int main(int argc, char **argv) {
     /* Each slow signal has its own deadline. Stagger temperature reads
      * after the first scan so they do not delay the fast gauges together. */
     const unsigned dids[] = {0x4201,0x4205,0x5889,0x4a49,0x580f,0xda12,0x56d7,0x586f,0x4300};
-    const unsigned periods[] = {1000,0,0,0,2000,2000,0,0,2000};
-    const unsigned first_delay[] = {900,0,0,0,500,1150,0,0,1700};
+    unsigned periods[] = {1000,0,0,0,2000,2000,0,0,2000};
+    unsigned first_delay[] = {900,0,0,0,500,1150,0,0,1700};
     uint64_t due[sizeof dids/sizeof dids[0]] = {0};
     uint64_t failed_until[sizeof dids/sizeof dids[0]] = {0};
     /* scale[9] is the intercooler-coolant row slot, read apart from dids[] (see below). */
@@ -346,7 +346,7 @@ int main(int argc, char **argv) {
 #ifdef BD_EVO_PROFILE
             (void)identify_engine; (void)identify_dme;
             if (up && full_scan) {
-                if (!evo_profile_apply(&link,scale,diesel)) {
+                if (!evo_profile_apply(&link,scale,diesel,periods,first_delay)) {
                     fputs("Engine profile identification unavailable or unvalidated\n",stderr);
                     most_lost=1; break;
                 }
